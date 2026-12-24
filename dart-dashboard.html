@@ -160,6 +160,68 @@ dl.gl dd{margin:2px 0 0;color:var(--mute);font-size:14px;line-height:1.4}
   svg.board{width:100%;height:100%;min-width:0}
   .pc .sc{font-size:clamp(34px,5vw,64px)}
 }
+/* ---------- Adventskalender ---------- */
+.adv{order:2;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px}
+.advev{font-size:15px;min-height:22px;margin-bottom:6px;line-height:1.4}
+.doors{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.door{background:#7f1d1d;border:2px solid #b45309;border-radius:8px;min-height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font-size:20px;min-width:0;overflow:hidden}
+.door b{font-size:17px;color:#fde68a}
+.door small{font-size:8.5px;color:#fde68a}
+.door.op{background:color-mix(in srgb,var(--c) 22%,var(--panel2));border-color:var(--c)}
+.door.new{box-shadow:0 0 0 3px var(--gold)}
+/* ---------- TV-Modus: Tablet-Bild gespiegelt auf einem Fernseher, Stand aus der Ferne lesbar ---------- */
+.rcol{display:contents}
+@media (min-width:820px) and (orientation:landscape){
+  .game.tv{grid-template-columns:1fr min(40vw,calc(100dvh - 240px))}
+  .tv .rcol{display:flex;flex-direction:column;gap:8px;min-height:0;justify-content:space-between}
+  .tv .boardwrap{height:auto;width:100%;max-width:none;flex:none}
+  .tv .info{font-size:2.6vh}
+  .tv .pcards{--s:min(27vh,10vw);grid-auto-rows:1fr;align-content:stretch}
+  .tv .pcards:is(.n3,.n4){--s:min(15vh,9vw)}
+  .tv .pcards:is(.n5,.n6){--s:min(8.5vh,8vw)}
+  .tv .pcards:is(.n7,.n8){--s:5.2vh}
+  .tv .ctl .btn{min-height:52px}
+  .tv .pcards .pc{display:flex;flex-direction:column;justify-content:center;padding:4px 14px}
+  .tv .pcards .pc .sc{font-size:var(--s);line-height:1}
+  .tv .pcards .pc .nm{font-size:max(calc(var(--s)*.27),3.4vh);padding-right:0;flex:none}
+  .tv .pc .nm b{width:2vh;height:2vh}
+  .tv .pc .meta,.tv .pc .tm{font-size:2.3vh}
+  .tv .pc .meta .x{display:none}
+  .tv .pc .legs,.tv .many .pc .legs{position:absolute;top:8px;right:12px;font-size:2.3vh}
+  .tv .pc .legs b{font-size:3.4vh}
+  .tv .pc:not(.act){opacity:.85}
+  .tv .pc.act{border-width:4px;background:color-mix(in srgb,var(--c) 16%,var(--panel))}
+  .tv .pcards.m-killer{--s:min(9vh,5.5vw)}
+  .tv .pcards.m-killer:is(.n7,.n8){--s:5vh}
+  .tv .pcards.m-cricket{--s:7vh}
+  .tv .cm{font-size:2vh}.tv .cm span{font-size:2.8vh;height:3.2vh}
+  .tv .m-cricket:is(.n5,.n6,.n7,.n8) .pc{--s:4vh;flex-flow:row wrap;justify-content:space-between;align-content:center;align-items:center}
+  .tv .m-cricket:is(.n5,.n6,.n7,.n8) .cm{width:100%;margin:2px 0 0}
+  .tv .m-cricket:is(.n5,.n6,.n7,.n8) .meta{display:none}
+  .tv .slot{min-height:9vh}
+  .tv .slot .l{font-size:5vh}
+  .tv .slot .v{font-size:1.9vh}
+  .tv .hint{font-size:4vh;line-height:1.15;min-height:9vh}
+  .tv .hint small{font-size:2.3vh}
+  .tv .confirm .btn{font-size:3.4vh}
+  .tv .pcards.m-advent{--s:6.6vh;flex:none;grid-template-columns:repeat(4,1fr)}
+  .tv .pcards.m-advent:is(.n2){grid-template-columns:repeat(2,1fr)}
+  .tv .pcards.m-advent:is(.n3,.n5,.n6){grid-template-columns:repeat(3,1fr)}
+  .tv .pcards.m-advent:is(.n5,.n6,.n7,.n8){--s:4.6vh}
+  .tv .pcards.m-advent .pc{padding:4px 10px}
+  .tv .pcards.m-advent .pc .nm{font-size:3vh}
+  .tv .adv{flex:1;min-height:0;display:flex;flex-direction:column}
+  .tv .advev{font-size:2.9vh;min-height:4vh;line-height:1.25}
+  .tv .doors{flex:1;min-height:0;grid-template-rows:repeat(3,1fr)}
+  .tv .door{min-height:0;font-size:5vh}
+  .tv .door b{font-size:4.4vh}
+  .tv .door small{font-size:1.7vh}
+  .tv .many~.adv .door{font-size:3.8vh}
+  .tv .many~.adv .door b{font-size:3.2vh;line-height:1}
+  .tv .many~.adv .door small{font-size:1.4vh}
+  .tv .ov .card{zoom:1.25}
+  body.tvon #toast{font-size:3.4vh}
+}
 /* ---------- Spieler / Statistik ---------- */
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 .grid2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
@@ -214,15 +276,15 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 <script>
 'use strict';
 /* ================= Daten ================= */
-const VER='2026.12.12', LS='dartdash.db.v1', LSG='dartdash.game.v2', MAXP=8;
+const VER='2026.12.24', LS='dartdash.db.v1', LSG='dartdash.game.v2', MAXP=8;
 const COLORS=['#22c55e','#3b82f6','#f59e0b','#ef4444','#a855f7','#14b8a6','#ec4899','#eab308'];
-let storageOk=true;
+let storageOk=true, adm=false;   // adm = Admin-Test: nichts wird gespeichert, Neuladen beendet ihn
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){storageOk=false;return null}}
-function lsSet(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){storageOk=false}}
+function lsSet(k,v){if(adm)return;try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){storageOk=false}}
 let db=lsGet(LS)||{};
 db.players=db.players||[];db.matches=db.matches||[];
 db.setup=Object.assign({mode:'x01',start:501,in:'straight',out:'single',legs:1,sets:1,teams:false,bull:false,rounds:7,holes:9,sturns:20,sel:[]},db.setup||{});
-db.cfg=Object.assign({voice:true,sound:true,wake:true,fx:true,loupe:true},db.cfg||{});
+db.cfg=Object.assign({voice:true,sound:true,wake:true,fx:true,loupe:true,tv:false},db.cfg||{});
 db.setup.guests=db.setup.guests||[];db.favs=db.favs||[];
 if(db.setup.bulloff==null)db.setup.bulloff=false;
 if(db.sinceBackup==null)db.sinceBackup=db.matches.length;
@@ -232,7 +294,7 @@ let dlg=null,subOut=null,subIn=null,evIdx=0,bullBot=null,newVer=null;
 /* Profil oder Gast (Gäste haben kein Profil und tauchen in Rangliste und Rekorden nicht auf) */
 const who=id=>db.players.find(p=>p.id==id)||db.setup.guests.find(p=>p.id==id);
 const gTag=p=>p&&p.guest?' <span class="mute small">Gast</span>':'';
-db.setup.bot=db.setup.bot||0;
+db.setup.bot=db.setup.bot||0;db.setup.xcal=db.setup.xcal||1;
 const save=()=>lsSet(LS,db), saveG=()=>lsSet(LSG,G);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -242,10 +304,16 @@ const pct=(a,b)=>b?Math.round(a/b*100)+' %':'–';
 function toast(t,ms=2600){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),ms)}
 const lab=t=>!t.m?(t.o?'Aus '+t.o:'Miss'):t.s==25?(t.m==2?'Bull':'25'):'SDT'[t.m-1]+t.s;
 const MODES={x01:'X01',cricket:'Cricket',atc:'Around the Clock',shanghai:'Shanghai',bob:"Bob's 27",halve:'Halve-It',golf:'Golf',baseball:'Baseball',score:'Scoring-Challenge',train:'Training'};
+/* Killer gibt es nur im Turnier: nicht aufzählbar, taucht daher weder in der Modus-Auswahl noch bei den Auszeichnungen auf */
+Object.defineProperty(MODES,'killer',{value:'Killer'});
+Object.defineProperty(MODES,'advent',{value:'Adventskalender'});   // eigene Seite in der Weihnachtszeit
+const TL='ABCD';   // Team-Buchstaben
 const OUTS={single:'Single Out',double:'Double Out',master:'Master Out'};
 function modeLabel(m){
   const o=m.opts||{};
+  if(o.nye)return 'Silvester: '+NYE[o.nye-1].n;
   if(m.mode=='x01')return o.start+' · '+(o.in=='double'?'Double In · ':'')+OUTS[o.out]+((o.sets||1)>1?' · First to '+o.sets+' Sets ('+o.legs+' Legs)':o.legs>1?' · First to '+o.legs+' Legs':'')+(o.teams?' · Teams':'');
+  if(m.mode=='advent')return 'Adventskalender'+(o.cals>1?' · Turnier':'');
   if(m.mode=='cricket')return 'Cricket'+(o.teams?' · Teams':'');
   if(m.mode=='shanghai')return 'Shanghai · '+(o.rounds||7)+' Runden';
   if(m.mode=='golf')return 'Golf · '+(o.holes||9)+' Löcher';
@@ -253,13 +321,13 @@ function modeLabel(m){
   return MODES[m.mode];
 }
 const SCORING=m=>m=='x01'||m=='train'||m=='score';          // Modi mit 3-Dart-Average
-const POINTS=m=>['shanghai','bob','cricket','halve','golf','baseball'].includes(m);
+const POINTS=m=>['shanghai','bob','cricket','halve','golf','baseball','killer','advent'].includes(m);
 const ROUNDED=m=>['shanghai','bob','halve','golf','baseball','score'].includes(m);   // Modi mit fester Rundenzahl
 const LOW=m=>m=='golf';                                                              // weniger ist besser
-const UNIT=m=>m=='golf'?'Schläge':m=='baseball'?'Runs':'Punkte';
+const UNIT=m=>m=='golf'?'Schläge':m=='baseball'?'Runs':m=='killer'?'Leben':'Punkte';
 /* Bestwerte je Modus und Länge (Golf 9/18 Löcher, Scoring 30/60/99 Darts getrennt) */
 const MBL={halve:'Halve-It',baseball:'Baseball',golf9:'Golf (9 Löcher)',golf18:'Golf (18 Löcher)',score10:'Scoring-Challenge (30 Darts)',score20:'Scoring-Challenge (60 Darts)',score33:'Scoring-Challenge (99 Darts)'};
-const mbKey=m=>m.mode=='golf'?'golf'+((m.opts||{}).holes||9):m.mode=='score'?'score'+(m.opts||{}).turns:m.mode;
+const mbKey=m=>m.mode=='golf'?'golf'+((m.opts||{}).holes||9):m.mode=='score'?'score'+(m.opts||{}).turns:(m.opts||{}).tg?m.mode+'_kurz':m.mode;
 const isWin=(m,p)=>!p.left&&m.winner!=null&&(m.winner==p.id||(p.team!=null&&p.team===m.wt));
 /* Seite = Platz in der Wurfreihenfolge (bzw. Team): bleibt beim Auswechseln gleich, damit der Rest weiterläuft */
 const sideKey=p=>p.team!=null?'t'+p.team:p.slot!=null?'s'+p.slot:p.id;
@@ -335,7 +403,8 @@ const canFinish=(r,out)=>{const k=r+out;return k in coMemo?coMemo[k]:(coMemo[k]=
 const CR=[20,19,18,17,16,15,25];
 const bobT=()=>G.round<=20?G.round:25;
 const HALVE=[15,16,'D',17,18,'T',19,20,25];
-const halveT=()=>HALVE[Math.min(G.round,9)-1];
+const halveL=()=>G.opts.tg||HALVE;
+const halveT=()=>halveL()[Math.min(G.round,halveL().length)-1];
 const halveHit=(d,tg)=>tg=='D'?d.m==2:tg=='T'?d.m==3:d.m>0&&d.s==tg;
 const golfV=(d,h)=>d.m&&d.s==h?(d.m==2?1:d.m==3?2:3):5;
 const optsOf=(s,tm)=>s.mode=='x01'?{start:s.start,in:s.in,out:s.out,legs:s.legs,sets:s.sets,teams:tm}:s.mode=='cricket'?{teams:tm}:s.mode=='atc'?{bull:s.bull}:s.mode=='shanghai'?{rounds:s.rounds}:s.mode=='golf'?{holes:s.holes}:s.mode=='score'?{turns:s.sturns}:{};
@@ -362,13 +431,16 @@ function newGame(){
   if(lv)list.push({id:'bot'+lv,name:'Computer ('+BOT[lv].n+')',color:'#94a3b8',bot:lv});
   const tm=!!s.teams&&(s.mode=='x01'||s.mode=='cricket');
   if(tm&&(list.length<4||list.length%2)){toast('Für Teams bitte 4, 6 oder 8 Spieler wählen (der Computer zählt mit)');return}
-  const opts=optsOf(s,tm);
-  G={v:2,id:uid(),t0:Date.now(),mode:s.mode,opts,cur:0,starter:0,leg:1,set:1,round:1,turn:[],turns:[],legs:[],pending:null,done:false,winner:null,snap:null,
+  mkGame(s.mode,optsOf(s,tm),list.map((p,i)=>({...p,team:tm?i%2:null})));
+  resetLeg();hist=[];editIdx=null;dlg=s.bulloff&&G.players.length>1&&s.mode!='train'?'bull':null;bullBot=null;saveG();render();
+}
+/* start (eigener Startwert) und num (eigenes Feld bei Killer) gibt es nur im Turnier */
+function mkGame(mode,opts,list){
+  G={v:2,id:uid(),t0:Date.now(),mode,opts,cur:0,starter:0,leg:1,set:1,round:1,turn:[],turns:[],legs:[],pending:null,done:false,winner:null,snap:null,
      news:[],badges:{},pb:{},left:[],
-     players:list.map((p,i)=>({id:p.id,name:p.name,color:p.color,bot:p.bot||0,guest:p.guest?1:undefined,slot:i,team:tm?i%2:null,legs:0,sets:0,lw:0,sum:0,tDarts:0,best:0,last:null,out:false}))};
+     players:list.map((p,i)=>({id:p.id,name:p.name,color:p.color,bot:p.bot||0,guest:p.guest?1:undefined,slot:i,team:p.team??null,start:p.start,num:p.num,legs:0,sets:0,lw:0,sum:0,tDarts:0,best:0,last:null,out:false}))};
   // Ausgangswerte für „neue Bestleistung“ und neue Auszeichnungen
   for(const p of G.players)if(!p.bot&&!p.guest)G.pb[p.id]=pbBase(p.id);
-  resetLeg();hist=[];editIdx=null;dlg=s.bulloff&&G.players.length>1&&s.mode!='train'?'bull':null;bullBot=null;saveG();render();
 }
 /* Ausbullen: Wer am nächsten am Bull war, beginnt. Die Reihenfolge läuft ab dieser Person weiter. */
 function setStarter(i){
@@ -427,10 +499,12 @@ function pbBase(id){
 function resetLeg(){
   for(const p of G.players){
     p.legDarts=0;p.last=null;
-    if(G.mode=='x01'){p.score=G.opts.start;p.in=G.opts.in!='double'}
+    if(G.mode=='x01'){p.score=p.start??G.opts.start;p.in=G.opts.in!='double'}
     if(['train','shanghai','golf','baseball','score'].includes(G.mode))p.score=0;
     if(G.mode=='bob')p.score=27;
     if(G.mode=='halve')p.score=40;
+    if(G.mode=='advent'){p.score=0;p.dbl=0}
+    if(G.mode=='killer'){p.score=3;p.kill=false}
     if(G.mode=='cricket'){p.pts=0;p.marks={};CR.forEach(n=>p.marks[n]=0)}
     if(G.mode=='atc')p.target=1;
   }
@@ -439,7 +513,7 @@ function resetLeg(){
 /* Beginn einer Aufnahme: Zustand merken, damit einzelne Darts korrigiert werden können */
 function markTurn(){
   const p=G.players[G.cur];G.ts=G.mode=='cricket'?p.pts:(p.score||0);
-  G.pending=null;G.snap=null;G.snap=JSON.stringify(G);
+  G.tk=0;G.ev=[];G.pending=null;G.snap=null;G.snap=JSON.stringify(G);
 }
 function applyDart(t){
   const p=G.players[G.cur],v=t.s*t.m;let bust=false,win=false;
@@ -473,12 +547,21 @@ function applyDart(t){
   }else if(G.mode=='baseball'){
     if(t.m&&t.s==G.round)p.score+=t.m;
   }else if(G.mode=='score'){p.score+=v}
+  else if(G.mode=='advent')advHit(t).filter(advShut).forEach(n=>advOpen(n,p));
+  else if(G.mode=='killer'&&t.m){
+    const q=G.players.find(o=>o.num==t.s&&!o.out);
+    if(q===p)p.kill=true;
+    else if(q&&p.kill){
+      G.tk++;if(--q.score<=0){q.ko=1+G.players.filter(o=>o.out).length;q.out=true}
+      win=G.players.every(o=>o===p||o.out);
+    }
+  }
   if(bust)p.score=G.ts;
   for(const q of mates(p))if(q!==p){   // Team teilt sich den Stand
     if(G.mode=='x01'){q.score=p.score;q.in=p.in}
     if(G.mode=='cricket'){q.pts=p.pts;q.marks=Object.assign({},p.marks)}
   }
-  if(win||bust||full)G.pending={bust,win};
+  if(win||bust||full||(G.mode=='advent'&&!advLeft()))G.pending={bust,win};
 }
 const mates=p=>p.team==null?[p]:G.players.filter(q=>q.team===p.team);
 function replay(darts){
@@ -489,6 +572,7 @@ function pushHist(){hist.push(JSON.stringify(G));if(hist.length>80)hist.shift()}
 function throwDart(t,fromBot){
   if(!G||G.done)return;
   if(G.players[G.cur].bot&&!fromBot){toast('Der Computer wirft gerade');return}
+  const e0=(G.ev||[]).length,ed=editIdx!=null&&editIdx<G.turn.length;
   if(editIdx!=null&&editIdx<G.turn.length){
     pushHist();const d=G.turn.slice();d[editIdx]=t;replay(d);editIdx=null;
   }else{
@@ -496,16 +580,19 @@ function throwDart(t,fromBot){
     pushHist();applyDart(t);
   }
   fx(t.m?'tick':'miss');
+  const ev=G.mode=='advent'&&!ed?G.ev.slice(e0):[];
+  if(ev.length){say(ev.map(e=>'Türchen '+e.n+': '+e.tx.replace(/−/g,'minus ').replace(/\+/g,'plus ')).join('. '),1);if(ev.some(e=>e.n==24)){fx('max');boom('confetti')}}
   saveG();render();
 }
 function confirmTurn(fromBot){
   if(!G||G.done||!G.pending)return;
   if(G.players[G.cur].bot&&fromBot!==1)return;
-  const p=G.players[G.cur],pd=G.pending,sc=turnScore(p,pd.bust),n0=G.news.length;
+  const p=G.players[G.cur],pd=G.pending,sc=turnScore(p,pd.bust),n0=G.news.length,b0=G.opts.nye<5&&nye26(G,p.id);
   pushHist();editIdx=null;endTurn(pd.bust,pd.win);saveG();render();
   // Neue persönliche Bestleistung?
   const nw=G.news.slice(n0),sn=q=>q.bot?'Computer':q.name;
   if(nw.length){toast('⭐ Neue Bestleistung! '+nw.join(' · '),7000);fx('max')}
+  if(G.opts.nye<5&&!b0&&nye26(G,p.id)){toast('🥂 Jahreswechsel-Bonus: 1 Extrapunkt für '+p.name,5000);fx('max')}
   // Effekte: Feuerwerk bei Finish ab 100, Konfetti bei 180 und Bestleistung, beides beim Sieg
   if(G.done&&G.winner)boom('win',(G.players.find(q=>q.id==G.winner)||{}).color);
   else if(pd.win&&G.mode=='x01'&&sc>=100)boom('fireworks');
@@ -525,11 +612,12 @@ function confirmTurn(fromBot){
     if(G.mode=='x01'&&n.in&&n.score<=170&&canFinish(n.score,G.opts.out))say((cnt>2?sn(n)+', ':'')+n.score+' Rest');
     else if(cnt>2)say(sn(n));
   };
-  if(pd.win){fx('win');say('Game shot! Leg für '+(p.team!=null?'Team '+'AB'[p.team]:sn(p)),1);pbSay();if(cnt>1)say(sn(n)+' beginnt')}
+  if(pd.win){fx('win');say('Game shot! Leg für '+(p.team!=null?'Team '+TL[p.team]:sn(p)),1);pbSay();if(cnt>1)say(sn(n)+' beginnt')}
   else if(pd.bust){fx('bust');say('Überworfen',1);next()}
   else{
     if(sc==180)fx('max');
-    if(G.mode!='atc')say(G.mode=='halve'&&sc<0?'Halbiert':G.mode=='golf'?sc+(sc==1?' Schlag':' Schläge'):G.mode=='baseball'?sc+(sc==1?' Run':' Runs'):String(sc),1);else if(typeof speechSynthesis!='undefined')speechSynthesis.cancel();
+    if(G.mode=='advent'){}   // Türchen wurden schon angesagt
+    else if(G.mode!='atc')say(G.mode=='killer'?(sc?sc==1?'Ein Leben weg':sc+' Leben weg':'Kein Treffer'):G.mode=='halve'&&sc<0?'Halbiert':G.mode=='golf'?sc+(sc==1?' Schlag':' Schläge'):G.mode=='baseball'?sc+(sc==1?' Run':' Runs'):String(sc),1);else if(typeof speechSynthesis!='undefined')speechSynthesis.cancel();
     pbSay();next();
   }
 }
@@ -539,7 +627,7 @@ function pbCheck(p,sc,win){
   if(SCORING(G.mode)&&b.best>0&&sc>b.best){G.news.push(p.name+': höchste Aufnahme '+sc+' (bisher '+b.best+')');b.best=sc}
   if(win&&G.mode=='x01'){
     if(b.co>0&&sc>b.co){G.news.push(p.name+': höchstes Finish '+sc+' (bisher '+b.co+')');b.co=sc}
-    if(p.team==null&&p.subLeg!=G.leg&&b.short&&p.legDarts<b.short){G.news.push(p.name+': kürzestes Leg mit '+p.legDarts+' Darts (bisher '+b.short+')');b.short=p.legDarts}
+    if(p.team==null&&p.start==null&&p.subLeg!=G.leg&&b.short&&p.legDarts<b.short){G.news.push(p.name+': kürzestes Leg mit '+p.legDarts+' Darts (bisher '+b.short+')');b.short=p.legDarts}
   }
 }
 
@@ -586,6 +674,7 @@ function botAim(p){
     const open=CR.filter(n=>p.marks[n]<3);if(open.length)return tr(open[0]);
     const n=CR.find(n=>G.players.some(o=>o!==p&&o.marks[n]<3));return tr(n||25);
   }
+  if(m=='advent'){const c=G.doors.map((d,i)=>i+1).filter(advShut),n=c[Math.floor(Math.random()*c.length)];return n<21?{s:n,m:1}:n==21?{s:20,m:2}:n==22?{s:20,m:3}:{s:25,m:2}}
   if(m=='atc')return{s:p.target,m:p.target==25?2:1};
   if(m=='shanghai')return{s:G.round,m:3};
   if(m=='bob')return{s:bobT(),m:2};
@@ -614,7 +703,7 @@ function botTick(){
   },G.pending?1600:G.turn.length?850:1300);
 }
 function turnScore(p,bust){
-  return bust?0:G.mode=='x01'?G.ts-p.score:G.mode=='cricket'?p.pts-G.ts:G.mode=='atc'?0:p.score-G.ts;
+  return bust?0:G.mode=='x01'?G.ts-p.score:G.mode=='cricket'?p.pts-G.ts:G.mode=='atc'?0:G.mode=='killer'?G.tk:p.score-G.ts;
 }
 function endTurn(bust,win){
   const p=G.players[G.cur],sc=turnScore(p,bust);
@@ -624,8 +713,8 @@ function endTurn(bust,win){
   pbCheck(p,sc,win);
   if(win){
     if(G.mode!='x01'){finish(p.id);return}
-    const ms=mates(p),who=p.team!=null?'Team '+'AB'[p.team]:p.name;
-    ms.forEach(q=>{q.legs++;q.lw++});G.legs.push({w:p.id,darts:ms.reduce((a,q)=>a+q.legDarts,0),co:sc,t:p.team,mx:ms.some(q=>q.subLeg==G.leg)?1:undefined});
+    const ms=mates(p),who=p.team!=null?'Team '+TL[p.team]:p.name;
+    ms.forEach(q=>{q.legs++;q.lw++});G.legs.push({w:p.id,darts:ms.reduce((a,q)=>a+q.legDarts,0),co:sc,t:p.team,mx:ms.some(q=>q.subLeg==G.leg||q.start!=null)?1:undefined});
     if(p.legs>=G.opts.legs){
       ms.forEach(q=>q.sets++);
       if(p.sets>=(G.opts.sets||1)){finish(p.id);return}
@@ -637,12 +726,17 @@ function endTurn(bust,win){
 }
 function advance(){
   const n=G.players.length,rb=ROUNDED(G.mode);
+  if(G.mode=='advent'){advAdvance();return}
+  if(G.opts.alt){   // Teams streng abwechselnd, auch bei 2 gegen 3
+    const t=(G.players[G.cur].team+1)%(1+Math.max(...G.players.map(q=>q.team))),ms=G.players.filter(q=>q.team===t),k=G.tp[t]||0;
+    G.tp[t]=k+1;G.cur=G.players.indexOf(ms[k%ms.length]);markTurn();return;
+  }
   if(G.players.every(q=>q.out)){finishTop();return}
   let i=G.cur,rolled=false;
   do{i=(i+1)%n;if(i==0&&rb){G.round++;rolled=true}}while(G.players[i].out);
   G.cur=i;
   if(rolled){
-    const max=G.mode=='bob'?21:G.mode=='halve'||G.mode=='baseball'?9:G.mode=='golf'?G.opts.holes:G.mode=='score'?G.opts.turns:G.opts.rounds;
+    const max=G.mode=='bob'?21:G.mode=='halve'?halveL().length:G.mode=='baseball'?9:G.mode=='golf'?G.opts.holes:G.mode=='score'?G.opts.turns:G.opts.rounds;
     if(G.round>max){
       const mx=Math.max(...G.players.map(q=>q.score)),tie=G.players.filter(q=>q.score==mx).length>1;
       if(G.mode!='shanghai'||!tie||G.round>20){finishTop();return}
@@ -661,7 +755,7 @@ function finish(wid,unf){
   const wp=G.players.find(p=>p.id==wid);
   db.sinceBackup=(db.sinceBackup||0)+1;
   db.matches.push({id:G.id,date:G.t0,mode:G.mode,opts:G.opts,
-    players:G.players.map((p,i)=>({id:p.id,name:p.name,team:p.team,slot:p.slot??i,from:p.subLeg??p.joinLeg,bot:p.bot||undefined,guest:p.guest||undefined,res:G.mode=='cricket'?p.pts:G.mode=='atc'?null:p.score,sets:p.sets,lw:p.lw}))
+    players:G.players.map((p,i)=>({id:p.id,name:p.name,team:p.team,slot:p.slot??i,start:p.start,from:p.subLeg??p.joinLeg,bot:p.bot||undefined,guest:p.guest||undefined,res:G.mode=='cricket'?p.pts:G.mode=='atc'?null:p.score,sets:p.sets,lw:p.lw}))
       .concat(G.left.map(p=>({id:p.id,name:p.name,team:p.team,slot:p.slot,left:1,lu:p.lineup||undefined,from:p.from||undefined,bot:p.bot||undefined,guest:p.guest||undefined,res:null,sets:p.sets,lw:p.lw}))),
     winner:wid,wt:wp?wp.team:null,unf:unf?1:undefined,turns:G.turns,legs:G.legs,dur:Math.round((Date.now()-G.t0)/1000)});
   // Bestleistungen und neue Auszeichnungen am Spielende
@@ -776,11 +870,11 @@ function stats(pid,days=0){
     {const k=mbKey(m);if(MBL[k]&&!m.unf&&!me.left&&me.res!=null&&(s.mb[k]==null||(LOW(m.mode)?me.res<s.mb[k]:me.res>s.mb[k])))s.mb[k]=me.res}
     if(won)for(const o of m.players)if(o.bot>s.botMax)s.botMax=o.bot;
     const cnt={},rest={},inn={},side={},sc=SCORING(m.mode),x=m.mode=='x01';let mp=0,md=0,lastT=null;
-    m.players.forEach(p=>side[p.id]=sideKey(p));const myLegs=new Set();
+    m.players.forEach(p=>side[p.id]=sideKey(p));const myLegs=new Set(),st0={};m.players.forEach(p=>st0[side[p.id]]=p.start??m.opts.start);
     for(const t of m.turns){
       // Rest wird je Seite (Spieler oder Team) mitgeführt
       const k=t.leg+'|'+side[t.p];let r=0;
-      if(x){r=rest[k]??m.opts.start;rest[k]=r-t.sc}
+      if(x){r=rest[k]??st0[side[t.p]];rest[k]=r-t.sc}
       if(t.p!=pid){if(x&&t.d.some(d=>d[1]==2))inn[k]=1;continue}
       lastT=t;myLegs.add(t.leg);
       if(x&&!t.bust&&t.sc>0&&r-t.sc==0){const l=t.d[t.d.length-1];if(l[0]==25&&l[1]==2)s.coBull++}
@@ -900,11 +994,12 @@ function trendSVG(tr){
 
 /* ================= Ansichten ================= */
 function render(){
+  if(view=='nye'&&!nyeOn())view='play';
   const tab=view=='player'?'players':view=='match'?'history':view;
-  $('#nav').innerHTML=[['play','Spiel'],['players','Spieler'],['records','Rekorde'],['history','Verlauf'],['lex','Lexikon'],['data','Einstellungen']].map(([k,l])=>`<button data-act="nav" data-v="${k}" class="${tab==k?'on':''}">${l}</button>`).join('');
-  const app=$('#app');app.className=view=='play'&&G?'g':'';
+  $('#nav').innerHTML=(adm?'<button data-act="admend" style="color:var(--gold)">🧪 Test beenden</button>'+(G&&!G.done?'<button data-act="admauto" style="color:var(--gold)">🤖 Zu Ende werfen</button>':''):'')+[['play','Spiel'],['players','Spieler'],['records','Rekorde'],['history','Verlauf'],['lex','Lexikon'],['data','Einstellungen']].concat(xmasOn()?[['xmas','🎄 Weihnachten']]:[]).concat(nyeOn()?[['nye','🎆 Silvester']]:[]).map(([k,l])=>`<button data-act="nav" data-v="${k}" class="${tab==k?'on':''}">${l}</button>`).join('');
+  const app=$('#app');app.className=view=='play'&&G?'g':'';document.body.classList.toggle('tvon',!!db.cfg.tv);
   app.innerHTML=(storageOk?'':'<div class="card" style="border-color:var(--red)">⚠️ Der Browser erlaubt hier kein Speichern. Bitte Daten nach dem Spielen über „Daten“ exportieren.</div>')+
-    (view=='play'?(G?vGame():vSetup()):view=='players'?vPlayers():view=='player'?vPlayer():view=='records'?vRecords():view=='history'?vHistory():view=='match'?vMatch():view=='lex'?vLex():vData());
+    (view=='play'?(G?vGame():vSetup()):view=='players'?vPlayers():view=='player'?vPlayer():view=='records'?vRecords():view=='history'?vHistory():view=='match'?vMatch():view=='lex'?vLex():view=='nye'?vNye():view=='xmas'?vXmas():vData());
   lexTimer();
   wake();botTick();
 }
@@ -912,6 +1007,8 @@ const seg=(k,arr)=>'<div class="seg">'+arr.map(([v,l])=>`<button data-act="set" 
 function vSetup(){
   const s=db.setup,tm=s.teams&&(s.mode=='x01'||s.mode=='cricket');
   let h=db.sinceBackup>=10&&db.matches.length?`<div class="card banner"><h2>💾 Zeit für ein Backup</h2><p class="mute small" style="margin-top:0">Seit ${db.sinceBackup} Spielen wurde nichts gesichert. Alle Daten liegen nur in diesem Browser – werden die Browserdaten gelöscht, sind sie weg.</p><div class="row"><button class="btn pri" data-act="exjson">Jetzt Backup speichern</button><button class="btn" data-act="later">Später erinnern</button></div></div>`:'';
+  if(xmasOn())h+='<div class="card banner"><h2>🎄 Adventskalender</h2><p class="mute" style="margin-top:0">24 Türchen, eine Dartscheibe: das Weihnachtsspiel für alle.</p><button class="btn pri big" data-act="nav" data-v="xmas">Türchen öffnen</button></div>';
+  if(nyeOn())h+=`<div class="card banner"><h2>🎆 Silvester-Mehrkampf</h2><p class="mute" style="margin-top:0">${T?T.res.length>4?'Das Turnier ist entschieden!':'Das Turnier läuft – weiter mit „'+NYE[T.res.length].n+'“.':'Fünf Spiele, ein Pokal: das große Turnier zum Jahreswechsel.'}</p><button class="btn pri big" data-act="nav" data-v="nye">${T?'Zum Turnier':'Los geht’s!'}</button></div>`;
   if(db.favs.length)h+='<div class="card"><h2>⭐ Schnellstart</h2><div class="favs">'+db.favs.map(f=>`<div class="fav"><button class="btn" data-act="fav" data-id="${f.id}">▶ ${esc(f.name)}</button><button class="btn sm" data-act="favdel" data-id="${f.id}" title="Favorit löschen" aria-label="Favorit löschen">✕</button></div>`).join('')+'</div><p class="mute small" style="margin:8px 0 0">Antippen startet das Spiel sofort mit diesen Einstellungen und Spielern.</p></div>';
   h+='<div class="card"><h2>Neues Spiel</h2><h3 style="margin-top:0">Modus</h3>'+seg('mode',Object.entries(MODES));
   if(s.mode=='x01')h+='<h3>Startwert</h3>'+seg('start',[101,301,501,701,1001].map(v=>[v,v]))+
@@ -931,7 +1028,7 @@ function vSetup(){
   else h+='<h3>Computergegner</h3>'+seg('bot',[[0,'Aus'],...BOT.slice(1).map((b,i)=>[i+1,b.n])])+(s.bot?`<p class="mute small">Der Computer wirft als Letzter in der Reihenfolge und spielt bei X01 ungefähr einen Average von ${BOT[s.bot].avg}. Seine Würfe werden automatisch eingetragen und bestätigt.</p>`:'');
   if(s.mode=='x01'||s.mode=='cricket')h+='<h3>Teams</h3>'+seg('teams',[[false,'Jeder für sich'],[true,'2 Teams']])+(tm?'<p class="mute small">Die Spieler werden in Wurfreihenfolge abwechselnd verteilt: 1., 3., 5. … spielen in Team A, die anderen in Team B. Ein Team teilt sich den Punktestand, es wird abwechselnd geworfen.</p>':'');
   h+=`<h3>Spieler (max. ${MAXP})</h3><div class="row">`+
-    db.players.concat(s.guests).map(p=>{const i=s.sel.indexOf(p.id);return`<span class="chip ${i>=0?'on':''}" style="--c:${p.color}" data-act="sel" data-id="${p.id}"><i>${i>=0?i+1:''}</i>${esc(p.name)}${gTag(p)}${tm&&i>=0?' <span class="mute small">Team '+'AB'[i%2]+'</span>':''}</span>`}).join('')+
+    db.players.concat(s.guests).map(p=>{const i=s.sel.indexOf(p.id);return`<span class="chip ${i>=0?'on':''}" style="--c:${p.color}" data-act="sel" data-id="${p.id}"><i>${i>=0?i+1:''}</i>${esc(p.name)}${gTag(p)}${tm&&i>=0?' <span class="mute small">Team '+TL[i%2]+'</span>':''}</span>`}).join('')+
     '</div><div class="row" style="margin-top:10px"><input type="text" id="np" placeholder="Name" maxlength="20"><button class="btn" data-act="addp">+ Spieler</button><button class="btn" data-act="addp" data-v="g">+ Gast</button></div>'+
     '<p class="mute small" style="margin:6px 0 0">Gäste spielen ohne Profil mit: Ihre Würfe stehen im Verlauf, zählen aber nicht für Rangliste, Rekorde und Vergleiche. Abwählen entfernt den Gast.</p>';
   const sel=s.sel.map(who).filter(Boolean);
@@ -956,57 +1053,62 @@ function vGame(){
     if(G.mode=='atc'){hint='Ziel: '+(p.target==25?'Bull':p.target);hl=(s)=>s==p.target}
     if(G.mode=='cricket'){const open=CR.filter(n=>p.marks[n]<3);hint=open.length?'Offen: '+open.map(n=>n==25?'Bull':n).join(' · '):'Alles zu – Punkte aufholen!'}
     if(G.mode=='shanghai'){hint='Runde '+G.round+' – Ziel: '+G.round;hl=(s)=>s==G.round}
-    if(G.mode=='halve'){const tg=halveT();hint='Runde '+G.round+' von 9 – Ziel: '+(tg=='D'?'beliebiges Doppel':tg=='T'?'beliebiges Triple':tg==25?'Bull':tg)+' <small>kein Treffer = Punkte halbiert</small>';hl=(s,m)=>tg=='D'?m==2:tg=='T'?m==3:s==tg}
+    if(G.mode=='halve'){const tg=halveT();hint='Runde '+G.round+' von '+halveL().length+' – Ziel: '+(tg=='D'?'beliebiges Doppel':tg=='T'?'beliebiges Triple':tg==25?'Bull':tg)+' <small>kein Treffer = Punkte halbiert</small>';hl=(s,m)=>tg=='D'?m==2:tg=='T'?m==3:s==tg}
     if(G.mode=='golf'){hint='Loch '+G.round+' von '+G.opts.holes+' – Ziel: '+G.round+' <small>Doppel 1 · Triple 2 · Single 3 · daneben 5 Schläge – der beste Dart zählt</small>';hl=(s)=>s==G.round}
     if(G.mode=='baseball'){hint='Inning '+G.round+' von 9 – Ziel: '+G.round+' <small>Single 1 · Doppel 2 · Triple 3 Runs</small>';hl=(s)=>s==G.round}
     if(G.mode=='score'){hint='Aufnahme '+G.round+' von '+G.opts.turns+' <small>jeder Dart zählt seinen Wert</small>';hl=(s,m)=>s==20&&m==3}
+    if(G.mode=='advent'){const l=advLeft();hint=(p.dbl?'🌟 Nächstes Geschenk doppelt! ':'')+(l==1?'Noch 1 Türchen zu':'Noch '+l+' Türchen zu')+' <small>21 = Doppel · 22 = Triple · 23 = Bull · 24 = Bullseye</small>';if(l<=12)hl=(s,m)=>advHit({s,m}).some(advShut)}
+    if(G.mode=='killer'){const al=G.players.filter(q=>q!==p&&!q.out);hint=p.kill?'🔪 Nimm den anderen Leben! <small>'+al.map(q=>q.num+' = '+esc(q.name)).join(' · ')+'</small>':'Erst dein Feld treffen: '+p.num+' <small>danach bist du Killer</small>';hl=p.kill?(s)=>al.some(q=>q.num==s):(s)=>s==p.num}
     if(G.mode=='bob'){const n=bobT();hint='Ziel: '+(n==25?'Bull':'D'+n)+' <small>Treffer +'+2*n+' · kein Treffer −'+2*n+'</small>';hl=(s,m)=>s==n&&m==2}
   }
   if(ed)hint='Dart '+(editIdx+1)+' neu eingeben <small>Feld auf der Scheibe oder „Daneben“ antippen</small>';
   const bt=!!p.bot&&!G.done;
   if(bt){hint='🤖 '+esc(p.name)+(pd?(pd.bust?' hat überworfen':pd.win?' checkt!':' ist fertig'):' wirft …');hl=null}
-  const tms=!!G.opts.teams,sides=tms?[0,1].map(t=>G.players.filter(q=>q.team===t)):G.players.map(q=>[q]);
+  const tms=!!G.opts.teams,sides=tms?[...new Set(G.players.map(q=>q.team))].sort().map(t=>G.players.filter(q=>q.team===t)):G.players.map(q=>[q]);
   const cards=sides.map(ms=>{
     const on=ms.includes(p),q=on?p:ms[0],i=G.players.indexOf(q);
-    const big=G.mode=='cricket'?q.pts:G.mode=='atc'?(q.target==25?'Bull':q.target):q.score;
+    const big=G.mode=='cricket'?q.pts:G.mode=='atc'?(q.target==25?'Bull':q.target):G.mode=='killer'?(q.score>0?'❤️'.repeat(q.score):'💀'):q.score;
     const tm=tms?'<div class="tm">'+ms.map(m=>`<span class="${m===p&&!G.done?'on':''}">${esc(m.name)}${x?' · Ø '+num(m.tDarts?m.sum/m.tDarts*3:NaN):''}</span>`).join('')+'</div>':'';
-    let meta='';
+    let meta=G.mode=='killer'?`<span>Feld <b>${q.num}</b></span>${q.kill&&!q.out?'<span><b>🔪 Killer</b></span>':''}`:'';
     if(tms){}else if(SCORING(G.mode))meta+=`<span>Ø <b>${num(q.tDarts?q.sum/q.tDarts*3:NaN)}</b></span><span class="x">Beste <b>${q.best}</b></span>`;
     if(!tms)meta+=`<span class="x">Darts <b>${q.tDarts+(i==G.cur?G.turn.length:0)}</b></span>`;
     if(tms){}else if(q.out)meta+='<span style="flex-basis:100%"><b style="color:var(--red)">ausgeschieden</b></span>';
     else if(q.last)meta+=`<span class="x" style="flex-basis:100%">Zuletzt: <b>${q.last.d.join(' ')}</b> ${q.last.bust?'<b style="color:var(--red)">überworfen</b>':(G.mode!='atc'?'= <b>'+q.last.sc+'</b>':'')}</span>`;
     const cm=G.mode=='cricket'?'<div class="cm">'+CR.map(n=>`<div class="${q.marks[n]>=3?'cl':''}">${n==25?'B':n}<span>${['','/','✕','⦻'][q.marks[n]]}</span></div>`).join('')+'</div>':'';
     const lg=x&&(sets||G.opts.legs>1)?`<div class="legs">${sets?`Sets <b>${q.sets}</b> · `:''}Legs <b>${q.legs}</b></div>`:'';
-    return `<div class="pc ${on&&!G.done?'act':''} ${q.out?'out':''}" style="--c:${ms[0].color}"><div class="nm"><b></b>${tms?'Team '+'AB'[q.team]:esc(q.name)}${x&&!q.in?' <span class="mute small">(nicht drin)</span>':''}</div>${lg}<div class="sc">${big}</div>${cm}${tm}<div class="meta">${meta}</div></div>`;
+    return `<div class="pc ${on&&!G.done?'act':''} ${q.out?'out':''}" style="--c:${ms[0].color}"><div class="nm"><b></b>${tms?'Team '+TL[q.team]:esc(q.name)}${x&&!q.in?' <span class="mute small">(nicht drin)</span>':''}</div>${lg}<div class="sc">${big}</div>${cm}${tm}<div class="meta">${meta}</div></div>`;
   }).join('');
   const ts=turnScore(p,pd&&pd.bust);
   let slots='';
   for(let i=0;i<3;i++){
     const t=G.turn[i],cls=i===editIdx&&ed?'edit':(!pd&&!ed&&i==G.turn.length?'next':'');
-    slots+=t?`<button class="slot ${cls}" data-act="edit" data-i="${i}"><div class="l">${lab(t)}</div><div class="v">${cls=='edit'?'neu wählen …':t.s*t.m+' · ändern'}</div></button>`
+    slots+=t?`<button class="slot ${cls}" data-act="edit" data-i="${i}"><div class="l">${lab(t)}</div><div class="v">${cls=='edit'?'neu wählen …':(G.mode=='advent'?'':t.s*t.m+' · ')+'ändern'}</div></button>`
             :`<div class="slot ${cls}"><div class="l">–</div><div class="v">Dart ${i+1}</div></div>`;
   }
   slots+=`<div class="slot sum"><div class="l">${G.mode=='atc'?'–':pd&&pd.bust?'0':ts}</div><div class="v">Aufnahme</div></div>`;
   let conf='';
   if(pd&&!ed&&!G.done&&!bt){
     const nx=G.players.length>1&&!pd.win?' · weiter zum nächsten Spieler':'';
-    const main=pd.bust?'✓ Überworfen bestätigen':pd.win?'🏆 '+(x&&(G.opts.legs>1||sets)?'Leg-Gewinn':'Sieg')+' bestätigen':G.mode=='atc'?'✓ Aufnahme bestätigen':G.mode=='halve'&&ts<0?'✂️ Halbiert ('+ts+') bestätigen':'✓ '+ts+' '+(G.mode=='golf'?(ts==1?'Schlag':'Schläge'):G.mode=='baseball'?(ts==1?'Run':'Runs'):'Punkte')+' bestätigen';
+    const main=pd.bust?'✓ Überworfen bestätigen':pd.win?'🏆 '+(x&&(G.opts.legs>1||sets)?'Leg-Gewinn':'Sieg')+' bestätigen':G.mode=='atc'?'✓ Aufnahme bestätigen':G.mode=='halve'&&ts<0?'✂️ Halbiert ('+ts+') bestätigen':'✓ '+ts+' '+(G.mode=='golf'?(ts==1?'Schlag':'Schläge'):G.mode=='baseball'?(ts==1?'Run':'Runs'):G.mode=='killer'?'Leben genommen –':'Punkte')+' bestätigen';
     conf=`<div class="confirm"><button class="btn pri ${pd.bust?'bust':''}" data-act="confirm">${main}<small>${G.turn.map(lab).join(' · ')}${nx}</small></button><p>Stimmt etwas nicht? Den falschen Dart oben antippen und neu eingeben.</p></div>`;
   }else conf=`<div class="hint ${hint?'':'none'}">${hint||'&nbsp;'}</div>`;
   const lock=pd&&!ed&&!G.done&&!bt;
-  let h=`<div class="game"><div class="side">
-  <div class="info"><span><b>${esc(modeLabel(G))}</b>${sets?' · Set '+G.set:''}${x&&(G.opts.legs>1||sets)?' · Leg '+G.leg:''}${ROUNDED(G.mode)?' · '+(G.mode=='golf'?'Loch ':G.mode=='baseball'?'Inning ':G.mode=='score'?'Aufnahme ':'Runde ')+G.round:''}</span><span>Am Wurf: <b style="color:${p.color}">${esc(p.name)}</b></span></div>
-  <div class="pcards n${sides.length} ${sides.length>4?'many':''}">${cards}</div>
+  const tv=db.cfg.tv||G.mode=='advent',ctl=`<div class="ctl"><button class="btn" data-act="miss">✕ Komplett daneben</button><button class="btn" data-act="undo">↶ Rückgängig</button></div>
+  <div class="ctl2"><span class="row"><button class="btn sm ${db.cfg.voice?'on':'off'}" data-act="tog" data-k="voice">🗣 Ansage</button><button class="btn sm ${db.cfg.sound?'on':'off'}" data-act="tog" data-k="sound">🔔 Töne</button>${G.mode=='advent'?'':`<button class="btn sm ${db.cfg.tv?'on':''}" data-act="tog" data-k="tv">📺 TV</button>`}</span><span class="row">${G.mode=='train'?'<button class="btn pri sm" data-act="endtrain">✓ Training speichern</button>':''}${G.opts.nye?'':canLineup()?`<button class="btn sm ${G.leg>1?'on':''}" data-act="dlg" data-v="lineup">👥 Spieler</button>`:'<button class="btn sm" data-act="subopen">⇄ Wechseln</button>'}<button class="btn sm dan" data-act="dlg" data-v="end">⏹ Beenden</button></span></div>`;
+  let h=`<div class="game ${tv?'tv':''}"><div class="side">
+  <div class="info"><span><b>${esc(modeLabel(G))}</b>${sets?' · Set '+G.set:''}${x&&(G.opts.legs>1||sets)?' · Leg '+G.leg:''}${G.mode=='advent'?(G.opts.cals>1?' · Kalender '+G.cal+'/'+G.opts.cals:'')+' · Runde '+Math.min(G.round,G.opts.rounds)+' von '+G.opts.rounds:''}${ROUNDED(G.mode)?' · '+(G.mode=='golf'?'Loch ':G.mode=='baseball'?'Inning ':G.mode=='score'?'Aufnahme ':'Runde ')+G.round:''}</span><span>Am Wurf: <b style="color:${p.color}">${esc(p.name)}</b></span></div>
+  <div class="pcards m-${G.mode} n${sides.length} ${sides.length>4?'many':''}">${cards}</div>
+  ${G.mode=='advent'?advHTML():''}
   <div class="turn"><div class="slots">${slots}</div>${conf}</div>
-  <div class="ctl"><button class="btn" data-act="miss">✕ Komplett daneben</button><button class="btn" data-act="undo">↶ Rückgängig</button></div>
-  <div class="ctl2"><span class="row"><button class="btn sm ${db.cfg.voice?'on':'off'}" data-act="tog" data-k="voice">🗣 Ansage</button><button class="btn sm ${db.cfg.sound?'on':'off'}" data-act="tog" data-k="sound">🔔 Töne</button></span><span class="row">${G.mode=='train'?'<button class="btn pri sm" data-act="endtrain">✓ Training speichern</button>':''}${canLineup()?`<button class="btn sm ${G.leg>1?'on':''}" data-act="dlg" data-v="lineup">👥 Spieler</button>`:'<button class="btn sm" data-act="subopen">⇄ Wechseln</button>'}<button class="btn sm dan" data-act="dlg" data-v="end">⏹ Beenden</button></span></div>
+  ${tv?'':ctl}
   </div>
-  <div class="boardwrap ${lock?'dim':''}">${boardSVG({hl,live:true,marks:G.turn})}${lock?'<div class="lock">Aufnahme vollständig –<br>bitte links bestätigen</div>':''}</div>
+  <div class="rcol"><div class="boardwrap ${lock?'dim':''}">${boardSVG({hl,live:true,marks:G.turn})}${lock?'<div class="lock">Aufnahme vollständig –<br>bitte links bestätigen</div>':''}</div>${tv?ctl:''}</div>
   </div>`;
   if(dlg&&!G.done)h+=dlgHTML(sides,tms);
+  if(G.done&&G.opts.nye)return h+nyeResult();
   if(G.done){
     const w=G.players.find(q=>q.id==G.winner),ws=w?mates(w):[],sc=SCORING(G.mode),po=POINTS(G.mode),lgs=x&&(G.opts.legs>1||sets);
-    h+=`<div class="ov"><div class="card"><div class="trophy">${w?'🏆':'✅'}</div><h2>${w?(tms?'Team '+'AB'[w.team]+' – ':'')+ws.map(q=>esc(q.name)).join(' &amp; ')+(ws.length>1?' gewinnen!':' gewinnt!'):G.unf?'Spiel beendet – ohne Sieger':G.tie?'Unentschieden!':G.mode=='train'?'Training gespeichert':'Spiel beendet'}</h2>${G.unf?'<p class="mute small">Alle bisherigen Würfe sind in Statistik und Verlauf gespeichert.</p>':''}
+    h+=`<div class="ov"><div class="card"><div class="trophy">${w?'🏆':'✅'}</div><h2>${w?(tms?'Team '+TL[w.team]+' – ':'')+ws.map(q=>esc(q.name)).join(' &amp; ')+(ws.length>1?' gewinnen!':' gewinnt!'):G.unf?'Spiel beendet – ohne Sieger':G.tie?'Unentschieden!':G.mode=='train'?'Training gespeichert':'Spiel beendet'}</h2>${G.unf?'<p class="mute small">Alle bisherigen Würfe sind in Statistik und Verlauf gespeichert.</p>':''}
     <table><tr><th>Spieler</th>${sc?'<th class="n">Ø</th><th class="n">Beste</th>':''}${po?'<th class="n">'+UNIT(G.mode)+'</th>':''}<th class="n">Darts</th>${sets?'<th class="n">Sets</th>':''}${lgs?'<th class="n">Legs</th>':''}</tr>${G.players.map(q=>`<tr><td>${esc(q.name)}</td>${sc?`<td class="n">${num(q.tDarts?q.sum/q.tDarts*3:NaN)}</td><td class="n">${q.best}</td>`:''}${po?`<td class="n">${G.mode=='cricket'?q.pts:q.score}</td>`:''}<td class="n">${q.tDarts}</td>${sets?`<td class="n">${q.sets}</td>`:''}${lgs?`<td class="n">${q.lw}</td>`:''}</tr>`).join('')}</table>
     ${G.news.length?'<div class="news"><b>⭐ Neue Bestleistungen</b>'+G.news.map(t=>'<div>'+esc(t)+'</div>').join('')+'</div>':''}
     ${Object.keys(G.badges).length?'<div class="news"><b>🏅 Neue Auszeichnungen</b>'+G.players.filter(q=>G.badges[q.id]).map(q=>'<div>'+esc(q.name)+': '+G.badges[q.id].map(k=>{const b=BADGES.find(b=>b[0]==k);return b[1]+' '+b[2]}).join(' · ')+'</div>').join('')+'</div>':''}
@@ -1016,10 +1118,13 @@ function vGame(){
 }
 function dlgHTML(sides,tms){
   if(dlg=='end'){
+    if(G.opts.nye)return `<div class="ov"><div class="card dlg"><h2>Spiel beenden</h2><p class="mute small">Zu spät dran? Das Spiel lässt sich jederzeit nach dem aktuellen Stand werten.</p>
+    <button class="btn pri" data-act="nyeend">✓ Jetzt werten</button>
+    <h3>Oder</h3><div class="row" style="justify-content:center"><button class="btn sm dan" data-act="abort">Verwerfen und neu starten</button><button class="btn sm" data-act="dlg" data-v="">Weiterspielen</button></div></div></div>`;
     const multi=sides.length>1;
     return `<div class="ov"><div class="card dlg"><h2>Spiel beenden</h2><p class="mute small">Alle bisher geworfenen Darts bleiben in Statistik und Verlauf – auch die angefangene Aufnahme.</p>
     <button class="btn pri" data-act="endsave">✓ Ohne Sieger beenden &amp; speichern</button>
-    ${multi?`<h3>Oder als Sieg werten für</h3><div class="row" style="justify-content:center">${sides.map(ms=>`<button class="btn sm" style="--c:${ms[0].color};border-color:var(--c)" data-act="endwin" data-id="${ms[0].id}">🏆 ${tms?'Team '+'AB'[ms[0].team]:esc(ms[0].name)}</button>`).join('')}</div>`:''}
+    ${multi?`<h3>Oder als Sieg werten für</h3><div class="row" style="justify-content:center">${sides.map(ms=>`<button class="btn sm" style="--c:${ms[0].color};border-color:var(--c)" data-act="endwin" data-id="${ms[0].id}">🏆 ${tms?'Team '+TL[ms[0].team]:esc(ms[0].name)}</button>`).join('')}</div>`:''}
     <h3>Oder</h3><div class="row" style="justify-content:center"><button class="btn sm dan" data-act="abort">Verwerfen – nichts speichern</button><button class="btn sm" data-act="dlg" data-v="">Weiterspielen</button></div></div></div>`;
   }
   if(dlg=='sub'){
@@ -1102,14 +1207,14 @@ function vRecords(){
 function vMatch(){
   const m=db.matches.find(m=>m.id==curM);if(!m){view='history';return vHistory()}
   const x=m.mode=='x01',sc=SCORING(m.mode),po=POINTS(m.mode),o=m.opts||{},nm=id=>(m.players.find(p=>p.id==id)||{}).name||'?';
-  const side={};m.players.forEach(p=>side[p.id]=sideKey(p));
+  const side={};m.players.forEach(p=>side[p.id]=sideKey(p));const st0={};m.players.forEach(p=>st0[side[p.id]]=p.start??o.start);
   let h=`<div class="card"><div class="ph" style="margin:0"><button class="btn sm" data-act="nav" data-v="history">← Verlauf</button><div style="flex:1;min-width:0"><h2 style="margin:0">${esc(modeLabel(m))}</h2><div class="mute small">${new Date(m.date).toLocaleString('de-DE',{dateStyle:'full',timeStyle:'short'})} · Dauer ${dur(m.dur||0)}</div></div></div></div>`;
   h+='<div class="card"><h2>Ergebnis</h2><div style="overflow-x:auto"><table><tr><th>Spieler</th>'+(sc?'<th class="n">Ø</th><th class="n">Ø First 9</th><th class="n">Beste</th><th class="n">100+</th><th class="n">180</th>':'')+(po?'<th class="n">'+UNIT(m.mode)+'</th>':'')+'<th class="n">Darts</th>'+(x?'<th class="n">Legs</th>':'')+'</tr>';
   for(const p of m.players){
     let pts=0,d=0,best=0,c100=0,c180=0,f9p=0,f9d=0;const cnt={};
     for(const t of m.turns)if(t.p==p.id){pts+=t.sc;d+=t.d.length;if(t.sc>best)best=t.sc;if(t.sc>=100)c100++;if(t.sc==180)c180++;cnt[t.leg]=(cnt[t.leg]||0)+1;if(cnt[t.leg]<=3){f9p+=t.sc;f9d+=t.d.length}}
     const lw=p.lw??(m.legs||[]).filter(l=>l.w==p.id).length;
-    h+=`<tr><td>${isWin(m,p)?'🏆 ':''}<b>${esc(p.name)}</b>${p.team!=null?' <span class="mute small">Team '+'AB'[p.team]+'</span>':''}${gTag(p)}${p.left?' <span class="mute small">'+(p.lu?'ausgestiegen':'ausgewechselt')+'</span>':''}</td>${sc?`<td class="n">${num(d?pts/d*3:NaN)}</td><td class="n">${x?num(f9d?f9p/f9d*3:NaN):'–'}</td><td class="n">${best}</td><td class="n">${c100}</td><td class="n">${c180}</td>`:''}${po?`<td class="n">${p.res??'–'}</td>`:''}<td class="n">${d}</td>${x?`<td class="n">${lw}</td>`:''}</tr>`;
+    h+=`<tr><td>${isWin(m,p)?'🏆 ':''}<b>${esc(p.name)}</b>${p.team!=null?' <span class="mute small">Team '+TL[p.team]+'</span>':''}${gTag(p)}${p.left?' <span class="mute small">'+(p.lu?'ausgestiegen':'ausgewechselt')+'</span>':''}</td>${sc?`<td class="n">${num(d?pts/d*3:NaN)}</td><td class="n">${x?num(f9d?f9p/f9d*3:NaN):'–'}</td><td class="n">${best}</td><td class="n">${c100}</td><td class="n">${c180}</td>`:''}${po?`<td class="n">${p.res??'–'}</td>`:''}<td class="n">${d}</td>${x?`<td class="n">${lw}</td>`:''}</tr>`;
   }
   h+='</table></div></div><div class="card"><h2>Alle Aufnahmen</h2><div style="overflow-x:auto">';
   let leg=0;const rest={},rd={};
@@ -1119,7 +1224,7 @@ function vMatch(){
       h+=(x?`<h3>Leg ${leg}${l?' – '+esc(nm(l.w))+' checkt '+l.co+' ('+l.darts+' Darts)':''}</h3>`:'')+`<table><tr><th>Runde</th><th>Spieler</th><th>Darts</th><th class="n">Punkte</th>${x?'<th class="n">Rest</th>':''}</tr>`;
     }
     const k=leg+'|'+side[t.p],rk=leg+'|'+t.p;rd[rk]=(rd[rk]||0)+1;
-    let r='';if(x){r=(rest[k]??o.start)-t.sc;rest[k]=r}
+    let r='';if(x){r=(rest[k]??st0[side[t.p]])-t.sc;rest[k]=r}
     h+=`<tr><td>${rd[rk]}</td><td>${esc(nm(t.p))}</td><td>${t.d.map(d=>lab({s:d[0],m:d[1],o:d[2]})).join(' · ')}</td><td class="n">${t.bust?'<span style="color:var(--red)">überworfen</span>':'<b>'+t.sc+'</b>'}</td>${x?'<td class="n">'+r+'</td>':''}</tr>`;
   }
   return h+(leg?'</table>':'<p class="mute">Keine Aufnahmen gespeichert.</p>')+'</div></div>';
@@ -1348,7 +1453,7 @@ function vHistory(){
       let pts=0,d=0;for(const t of m.turns)if(t.p==p.id){pts+=t.sc;d+=t.d.length}
       let extra=SCORING(m.mode)?' Ø '+num(d?pts/d*3:NaN):POINTS(m.mode)&&p.res!=null?' '+p.res+' '+UNIT(m.mode):' '+d+' Darts';
       if(lg){const lw=p.lw??(m.legs||[]).filter(l=>l.w==p.id).length;extra+=' · '+((o.sets||1)>1&&p.sets!=null?p.sets+' Sets, ':'')+lw+' Legs'}
-      if(p.team!=null)extra=' Team '+'AB'[p.team]+' ·'+extra;
+      if(p.team!=null)extra=' Team '+TL[p.team]+' ·'+extra;
       if(p.left)extra+=p.lu?' · ausgestiegen':' · ausgewechselt';
       if(p.guest)extra+=' · Gast';
       return (isWin(m,p)?'🏆 <b>'+esc(p.name)+'</b>':esc(p.name))+'<span class="mute small">'+extra+'</span>';
@@ -1361,6 +1466,7 @@ function vData(){
   const tg=(k,l,d)=>`<div class="row" style="margin-bottom:12px;flex-wrap:nowrap"><button class="btn ${db.cfg[k]?'pri':''}" style="min-width:84px;flex:none" data-act="tog" data-k="${k}">${db.cfg[k]?'An':'Aus'}</button><div><b>${l}</b><div class="mute small">${d}</div></div></div>`;
   const wlOk=typeof navigator!='undefined'&&'wakeLock' in navigator,spOk=typeof speechSynthesis!='undefined';
   return `<div class="card"><h2>Ton &amp; Anzeige</h2>
+  ${tg('tv','TV-Modus','Für einen Fernseher, der das Tablet-Bild zeigt: Spielstand, Darts und Ziel erscheinen im Spiel extra groß, die Scheibe zum Antippen etwas kleiner. Wirkt im Querformat.')}
   ${tg('voice','Ansage','Liest nach dem Bestätigen die Punkte vor und sagt den Rest an, sobald ein Finish möglich ist.'+(spOk?'':' Dieser Browser unterstützt keine Sprachausgabe.'))}
   ${tg('sound','Töne','Kurzer Klick bei jedem Dart, Signal bei 180, Überworfen und Sieg.')}
   ${tg('loupe','Lupe beim Antippen','Beim Antippen der Scheibe erscheint eine vergrößerte Ansicht über dem Finger. Gezählt wird das Feld, auf dem der Finger losgelassen wird – zum Korrigieren einfach weiterschieben, zum Abbrechen vom Brett wegziehen.')}
@@ -1371,9 +1477,233 @@ function vData(){
   <p class="small"><b>${db.lastBackup?'Letztes Backup: '+dt(db.lastBackup):'Noch kein Backup erstellt'}</b> <span class="mute">· ${db.sinceBackup} Spiele seitdem. Nach 10 Spielen ohne Backup erinnert die Startseite daran.</span></p>
   <div class="row"><button class="btn pri" data-act="exjson">Komplett-Backup (JSON)</button><button class="btn" data-act="excsv" data-v="players">Spieler-Statistik (CSV)</button><button class="btn" data-act="excsv" data-v="matches">Spiele (CSV)</button><button class="btn" data-act="excsv" data-v="turns">Alle Würfe (CSV)</button></div></div>
   <div class="card"><h2>Import</h2><p class="mute small">Backup-Datei (JSON) auswählen.</p><div class="row"><input type="file" id="imp" accept=".json,application/json"><button class="btn" data-act="imp" data-v="merge">Zusammenführen</button><button class="btn dan" data-act="imp" data-v="replace">Alles ersetzen</button></div></div>
-  <div class="card"><h2>App-Version</h2><p class="small" style="margin-top:0">Installiert: <b>${VER}</b>${newVer?` · <span style="color:var(--acc)">neu verfügbar: <b>${esc(newVer)}</b></span>`:''}</p><p class="mute small">Die App sucht beim Öffnen und alle 30 Minuten nach einer neuen Version auf GitHub und zeigt dann oben einen Hinweis.</p><div class="row">${newVer?'<button class="btn pri" data-act="updgo">Neue Version laden</button>':''}<button class="btn" data-act="updchk">Nach Updates suchen</button></div></div>
+  <div class="card"><h2>App-Version</h2><p class="small" style="margin-top:0">Installiert: <b data-act="admtap">${VER}</b>${newVer?` · <span style="color:var(--acc)">neu verfügbar: <b>${esc(newVer)}</b></span>`:''}</p><p class="mute small">Die App sucht beim Öffnen und alle 30 Minuten nach einer neuen Version auf GitHub und zeigt dann oben einen Hinweis.</p><div class="row">${newVer?'<button class="btn pri" data-act="updgo">Neue Version laden</button>':''}<button class="btn" data-act="updchk">Nach Updates suchen</button></div></div>
   <div class="card"><h2>Zurücksetzen</h2><div class="row"><button class="btn dan" data-act="wipe">Alle Daten löschen</button></div><p class="mute small">${db.players.length} Spieler · ${db.matches.length} Spiele gespeichert</p></div>`;
 }
+
+/* ================= Weihnachten: Adventskalender ================= */
+/* 24 Türchen für alle gemeinsam: 1–20 = Feld, 21 = Doppel, 22 = Triple, 23 = Bull, 24 = Bullseye.
+   Sichtbar vom 1. Dezember bis 6. Januar. */
+const xmasOn=()=>{const d=new Date(),m=d.getMonth();return m==11||(m==0&&d.getDate()<7)};
+/* i = Bild, n = Name, v = Punkte, x = Zahl der Türchen, f = Sonderwirkung */
+const ADV={
+  keks:{i:'🍪',n:'Plätzchen',v:1,x:3},socke:{i:'🧦',n:'Kuschelsocken',v:2,x:3},pkg:{i:'🎁',n:'Päckchen',v:3,x:3},
+  schoko:{i:'🍫',n:'Schokolade',v:4,x:2},teddy:{i:'🧸',n:'Teddybär',v:5,x:1},lied:{i:'🎶',n:'Stimm ein Weihnachtslied an',v:3,x:1},
+  kohle:{i:'⚫',n:'Ein Stück Kohle',v:-2,x:2},
+  schnee:{i:'⛄',n:'Schneeball',v:0,x:1,f:'schnee'},klau:{i:'🦌',n:'Rentier',v:0,x:1,f:'klau'},
+  engel:{i:'😇',n:'Engel',v:1,x:1,f:'engel'},prost:{i:'🥂',n:'Alle stoßen an',v:0,x:1,f:'prost'},stern:{i:'🌟',n:'Weihnachtsstern',v:0,x:1,f:'stern'},
+  schlitten:{i:'🛷',n:'Schlitten',v:5},baum:{i:'🎄',n:'Christbaum',v:6},santa:{i:'🎅',n:'Der Weihnachtsmann',v:10}
+};
+function advDoors(){
+  const a=shuffle(Object.entries(ADV).flatMap(([k,g])=>Array(g.x||0).fill(k)));
+  return a.concat('schlitten','schlitten','baum','santa').map(k=>({k,by:null}));
+}
+const advLeft=()=>G.doors.filter(d=>!d.by).length;
+const advHit=t=>!t.m?[]:t.s==25?[t.m==2?24:23]:t.m==2?[t.s,21]:t.m==3?[t.s,22]:[t.s];
+const advShut=n=>!G.doors[n-1].by;
+const advRounds=n=>Math.max(4,Math.ceil(28/n));
+/* Türchen öffnen. Punkte fallen nie unter 0. */
+function advOpen(n,p){
+  const d=G.doors[n-1],g=ADV[d.k],add=(q,v)=>{const o=q.score;q.score=Math.max(0,o+v);return q.score-o};
+  d.by=p.id;let tx=g.n;
+  const others=G.players.filter(q=>q!==p),top=others.reduce((a,q)=>q.score>a.score?q:a,others[0]);
+  if(g.v){const dbl=g.v>0&&p.dbl;if(dbl)p.dbl=0;const v=add(p,g.v*(dbl?2:1));tx+=(g.v>0?' +'+v:v?' −'+-v:' – zum Glück nichts zu verlieren')+(dbl?' (verdoppelt)':'')}
+  if(g.f=='schnee'&&top)tx+=' trifft '+top.name+': −'+-add(top,-2);
+  if(g.f=='klau'&&top){const v=-add(top,-2);add(p,v);tx+=' stibitzt '+v+' von '+top.name}
+  if(g.f=='engel'){const low=G.players.reduce((a,q)=>q.score<a.score?q:a);add(low,3);tx+=' und 3 Punkte für '+low.name}
+  if(g.f=='prost'){G.players.forEach(q=>add(q,1));tx+=': +1 für alle'}
+  if(g.f=='stern'){p.dbl=1;tx+=': Das nächste Geschenk zählt doppelt'}
+  G.ev.push({n,i:g.i,tx});
+}
+function advAdvance(){
+  const n=G.players.length;G.cur=(G.cur+1)%n;if(G.cur==G.starter)G.round++;
+  if(!advLeft()||G.round>G.opts.rounds){
+    if(G.cal>=G.opts.cals){finishTop();return}
+    G.cal++;G.round=1;G.starter=(G.starter+1)%n;G.cur=G.starter;G.doors=advDoors();
+    toast('🎄 Kalender '+G.cal+' von '+G.opts.cals+': 24 neue Türchen!',5000);
+  }
+  markTurn();
+}
+function xmasStart(){
+  const l=db.setup.sel.map(who).filter(Boolean);
+  if(l.length<2){toast('Bitte mindestens 2 Personen auswählen');return}
+  if(G&&!G.done){toast('Es läuft noch ein Spiel – bitte erst beenden');return}
+  mkGame('advent',{cals:db.setup.xcal,rounds:advRounds(l.length)},l);
+  G.cal=1;G.doors=advDoors();
+  resetLeg();hist=[];editIdx=null;dlg=null;bullBot=null;view='play';saveG();render();scrollTo(0,0);
+  say('Frohe Weihnachten! '+G.players[G.cur].name+' beginnt',1);
+}
+function advHTML(){
+  const cap={21:'Doppel',22:'Triple',23:'Bull',24:'Bullseye'};
+  return `<div class="adv"><div class="advev">${G.ev.length?G.ev.map(e=>`<div>${e.i} <b>${e.n}:</b> ${esc(e.tx)}</div>`).join(''):'<div class="mute">🎄 Triff ein geschlossenes Türchen!</div>'}</div><div class="doors">${G.doors.map((d,i)=>{
+    const o=d.by&&(G.players.concat(G.left).find(q=>q.id==d.by)||{color:'#93a0b2'});
+    return `<div class="door ${o?'op':''} ${G.ev.some(e=>e.n==i+1)?'new':''}" ${o?`style="--c:${o.color}"`:''}>${o?ADV[d.k].i:`<b>${i+1}</b>`}${!o&&cap[i+1]?`<small>${cap[i+1]}</small>`:''}</div>`}).join('')}</div></div>`;
+}
+/* Personen auswählen oder neu anlegen (gemeinsame Auswahl mit dem normalen Spiel) */
+function pickHTML(){
+  const s=db.setup;
+  return `<div class="row">${db.players.concat(s.guests).map(p=>{const on=s.sel.includes(p.id);return`<span class="chip ${on?'on':''}" style="--c:${p.color}" data-act="sel" data-id="${p.id}"><i>${on?'✓':''}</i>${esc(p.name)}${gTag(p)}</span>`}).join('')}</div>
+    <div class="row" style="margin-top:10px"><input type="text" id="np" placeholder="Name" maxlength="20"><button class="btn" data-act="addp">+ Spieler</button><button class="btn" data-act="addp" data-v="g">+ Gast</button></div>`;
+}
+function vXmas(){
+  const n=db.setup.sel.filter(id=>who(id)).length,min=c=>Math.round(advRounds(Math.max(n,2))*Math.max(n,2)*c*.6/5)*5;
+  return `<div class="card banner"><h2>🎄 Adventskalender</h2><p style="margin-top:0;line-height:1.5">24 Türchen, eine Dartscheibe: Wer ein geschlossenes Türchen trifft, öffnet es und bekommt, was dahinter steckt. Meistens Geschenke – aber auch Kohle, Schneebälle und ein diebisches Rentier. Wer am Ende die meisten Punkte hat, gewinnt.</p>
+  <div class="lex"><ul><li><b>Türchen 1–20:</b> das passende Feld treffen, egal ob Single, Doppel oder Triple.</li><li><b>Türchen 21:</b> irgendein Doppel · <b>22:</b> irgendein Triple. Ein Dart kann so zwei Türchen auf einmal öffnen.</li><li><b>Türchen 23:</b> der grüne Ring ums Bull · <b>24:</b> das rote Bullseye mit dem größten Geschenk.</li><li>Ein Kalender endet, wenn alle Türchen offen sind oder die Runden vorbei sind.</li></ul></div>
+  ${G&&!G.done?'<button class="btn pri big" data-act="nav" data-v="play">▶ Zurück zum laufenden Spiel</button>':''}</div>
+  <div class="card"><h2>Wer spielt mit? <span class="mute small">2 bis ${MAXP} Personen</span></h2>${pickHTML()}
+  <h3>Wie lange?</h3>${seg('xcal',[[1,'Ein Kalender'],[3,'🏆 Turnier: 3 Kalender']])}<p class="mute small">Ungefähr ${min(db.setup.xcal)} Minuten. Im Turnier zählen die Punkte aus allen drei Kalendern zusammen, und jedes Mal steckt etwas anderes hinter den Türchen.</p>
+  <div class="row" style="margin-top:22px"><button class="btn pri big" data-act="xmasstart">🎄 Los geht’s</button><span class="mute small">${n} ausgewählt</span></div></div>`;
+}
+
+/* ================= Silvester-Mehrkampf ================= */
+/* Vier Spiele mit Punkten nach Platzierung, dann ein Finale mit Vorsprung je nach Zwischenstand.
+   Bleibt bis zum Startzeitpunkt (Uhrzeit des Geräts) komplett unsichtbar. */
+const NYE_AT=new Date(2026,11,31,20,0).getTime(), nyeOn=()=>adm||Date.now()>=NYE_AT;
+const X301={start:301,in:'straight',out:'single',legs:1,sets:1};
+const NYE=[
+  {n:'High Score',i:'🎯',min:15,mode:'score',opts:{turns:5},jok:1,t:'Fünf Aufnahmen mit je drei Darts. Jeder Dart zählt seinen Wert, die höchste Summe gewinnt.'},
+  {n:'Halbieren',i:'✂️',min:20,mode:'halve',opts:{tg:[20,19,'D',18,'T',17,25]},jok:1,t:'Sieben Runden mit festem Ziel: 20, 19, beliebiges Doppel, 18, beliebiges Triple, 17, Bull. Alle starten mit 40 Punkten. Wer das Ziel mit keinem Dart trifft, verliert die Hälfte seiner Punkte.'},
+  {n:'Team-301',i:'🤝',min:15,mode:'x01',opts:{...X301,teams:true,alt:1},t:'Jedes Team spielt gemeinsam von 301 genau auf 0, jedes Feld darf beenden. Die Teams werfen abwechselnd. Jedes Mitglied bekommt die Punkte: 5 für den Sieg, 3 für Platz 2, 1 für Platz 3.'},
+  {n:'Killer',i:'🔪',min:20,mode:'killer',opts:{},jok:1,t:'Jeder hat ein eigenes Feld und drei Leben. Erst das eigene Feld treffen, dann bist du Killer: Jeder Treffer auf ein fremdes Feld kostet die Person dort ein Leben. Single, Doppel und Triple zählen gleich.'},
+  {n:'Großes Finale',i:'🏆',min:25,mode:'x01',opts:{...X301,teams:false},t:'Alle gegen alle, jedes Feld darf beenden. Wer vorne liegt, startet mit weniger Punkten. Wer zuerst genau auf 0 ist, gewinnt das Turnier!'}
+];
+const LSN='dartdash.nye.v1';
+let T=lsGet(LSN);
+const saveT=()=>lsSet(LSN,T);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const nyeP=id=>T.players.find(p=>p.id==id);
+const nyeSum=r=>r.pt*(r.jk?2:1)+r.bo;
+const nye26=(g,id)=>g.turns.some(t=>t.p==id&&!t.bust&&[26,27].includes(t.d.reduce((a,d)=>a+d[0]*d[1],0)));
+/* Zwischenstand nach den Spielen 1–4, bei Gleichstand gleicher Platz */
+function nyeTable(){
+  const a=T.players.map(p=>({p,r:T.res.slice(0,4).map(g=>g.find(x=>x.id==p.id))}));
+  a.forEach(e=>e.sum=e.r.reduce((s,x)=>s+nyeSum(x),0));
+  a.forEach(e=>e.rk=1+a.filter(o=>o.sum>e.sum).length);
+  return a.sort((x,y)=>x.rk-y.rk);
+}
+/* Wertung des gerade beendeten Spiels */
+function nyeCalc(){
+  const k=G.opts.nye-1,tot={};
+  if(k==4)nyeTable().forEach(e=>tot[e.p.id]=e.sum);
+  const key=p=>k==3?(p.out?p.ko:100+p.score):k==2?-p.score:k==4?-p.score+(tot[p.id]||0)/1000:p.score;
+  return G.players.map(p=>{
+    const better=G.players.filter(q=>key(q)>key(p)),rk=1+(k==2?new Set(better.map(q=>q.team)).size:better.length);
+    return{id:p.id,rk,val:k==3?(p.out?'ausgeschieden':p.score+' Leben'):k==2||k==4?(p.score?p.score+' Rest':'fertig'):p.score+' Punkte',
+      pt:k==4?0:k==2?[5,3,1,0][rk-1]:Math.max(1,7-rk),jk:NYE[k].jok&&T.jok[p.id]===k?1:0,bo:k<4&&nye26(G,p.id)?1:0};
+  }).sort((a,b)=>a.rk-b.rk);
+}
+function nyeNew(){
+  const l=db.setup.sel.map(who).filter(Boolean);
+  if(l.length<4){toast('Bitte mindestens 4 Personen auswählen');return}
+  T={v:1,t0:Date.now(),players:shuffle(l).map(p=>({id:p.id,name:p.name,color:p.color,guest:p.guest})),res:[],jok:{},teams:null};
+  saveT();render();scrollTo(0,0);
+}
+/* Teams: frei gelost oder nach Zwischenstand gemischt (vorne mit hinten). Bei ungerader Zahl hat ein Team drei Leute. */
+function nyeTeams(fair){
+  const n=T.players.length,nt=Math.floor(n/2),o=fair?nyeTable().map(e=>e.p.id):shuffle(T.players.map(p=>p.id));
+  T.teams=Array.from({length:nt},(_,i)=>[o[i],o[n-1-i]]);
+  if(n%2)T.teams[nt-1].push(o[nt]);
+  if(fair)T.teams=shuffle(T.teams);
+  saveT();
+}
+function nyeStart(){
+  if(!T||T.res.length>4)return;
+  if(G&&!G.done){toast('Es läuft noch ein Spiel – bitte erst beenden');return}
+  const k=T.res.length,s=NYE[k];
+  let list=nyeTable().reverse().map(e=>({...e.p,start:k==4?201+20*(e.rk-1):undefined}));   // wer hinten liegt, wirft zuerst
+  if(k==2)list=T.teams.flatMap((ids,t)=>ids.map(id=>({...nyeP(id),team:t})));
+  if(k==3){   // Felder gleichmäßig über die Scheibe verteilen, damit niemand direkt nebeneinander liegt
+    const n=list.length,off=Math.floor(Math.random()*20),f=shuffle(list.map((_,i)=>ORD[(off+Math.floor(i*20/n))%20]));
+    list.forEach((p,i)=>p.num=f[i]);
+  }
+  mkGame(s.mode,{...s.opts,nye:k+1},list);
+  if(k==2)G.tp={0:1};
+  resetLeg();hist=[];editIdx=null;dlg=null;bullBot=null;view='play';saveG();render();scrollTo(0,0);
+  say(s.n+'. '+G.players[G.cur].name+' beginnt',1);
+}
+function nyeNext(){
+  if(!G||!G.done||!G.opts.nye)return;
+  if(T){T.res[G.opts.nye-1]=nyeCalc();saveT()}
+  G=null;hist=[];dlg=null;saveG();view='nye';
+  if(T&&T.res.length==2&&!T.teams)nyeTeams();
+  render();scrollTo(0,0);
+  if(T&&T.res.length==5)boom('win');
+}
+/* Vorzeitig beenden: gewertet wird nach aktuellem Stand */
+function nyeEnd(){
+  if(G.turns.length||G.turn.length){const a=nyeCalc().filter(r=>r.rk==1);endEarly(a.length==1||G.opts.teams?a[0].id:null)}
+  else{endEarly(null);view='nye';render()}
+}
+const nyeNote=r=>(r.jk?' 🃏':'')+(r.bo?' 🥂':'');
+function nyeResult(){
+  if(!T)return '<div class="ov"><div class="card"><h2>Spiel beendet</h2><button class="btn pri" data-act="nyenext">Weiter</button></div></div>';
+  const k=G.opts.nye-1,r=nyeCalc(),w=r.filter(x=>x.rk==1).map(x=>esc(nyeP(x.id).name));
+  return `<div class="ov"><div class="card"><div class="trophy">${NYE[k].i}</div><h2>${w.join(' &amp; ')} ${w.length>1?'gewinnen':'gewinnt'} ${k==4?'das Turnier!':'„'+NYE[k].n+'“!'}</h2>
+  <table><tr><th>#</th><th>Spieler</th><th class="n">Ergebnis</th>${k<4?'<th class="n">Punkte</th>':''}</tr>${r.map(x=>`<tr><td>${x.rk}</td><td style="text-align:left"><b>${esc(nyeP(x.id).name)}</b></td><td class="n">${x.val}</td>${k<4?`<td class="n"><b>+${nyeSum(x)}</b>${nyeNote(x)}</td>`:''}</tr>`).join('')}</table>
+  ${r.some(x=>x.jk||x.bo)?'<p class="mute small">🃏 Joker: Platzierungspunkte doppelt · 🥂 Bonus für eine Aufnahme mit 26 oder 27</p>':''}
+  <div class="row" style="justify-content:center;margin-top:18px"><button class="btn pri big" data-act="nyenext">${k==4?'🎆 Zur Siegerehrung':'Weiter zum Zwischenstand'}</button><button class="btn sm" data-act="undo">↶ Letzte Aufnahme korrigieren</button></div></div></div>`;
+}
+function nyeProgram(k){
+  return '<div class="badges">'+NYE.map((s,i)=>`<div class="bd ${i<=k||k<0?'got':''}" ${k>=0&&i<k?'style="opacity:.6"':''}><i>${i<k?'✅':s.i}</i><div><b>${i+1}. ${s.n}</b><small>ca. ${s.min} Minuten</small></div></div>`).join('')+'</div>';
+}
+function nyeStandings(){
+  return '<div style="overflow-x:auto"><table><tr><th>#</th><th>Spieler</th>'+T.res.slice(0,4).map((_,i)=>`<th class="n">${NYE[i].i}</th>`).join('')+'<th class="n">Gesamt</th></tr>'+
+    nyeTable().map(e=>`<tr><td>${e.rk}</td><td><b>${esc(e.p.name)}</b></td>${e.r.map(x=>`<td class="n">${nyeSum(x)}${nyeNote(x)}</td>`).join('')}<td class="n"><b>${e.sum}</b></td></tr>`).join('')+'</table></div>';
+}
+function vNye(){
+  if(!T){
+    const s=db.setup;
+    return `<div class="card banner"><h2>🎆 Silvester-Mehrkampf</h2><p style="margin-top:0">Vier Spiele, in denen alle Punkte sammeln, und ein großes Finale, das bis zum Schluss jeder gewinnen kann. Dauer: rund 2 Stunden.</p>${nyeProgram(-1)}
+    <div class="lex"><h3>So wird gewertet</h3><ul><li>In den Einzelspielen gibt es 6-5-4-3-2-1 Punkte nach Platzierung, im Team-Spiel 5-3-1 für jedes Mitglied.</li><li>🃏 <b>Joker:</b> Jeder darf einmal vor einem Einzelspiel ansagen, dass die Platzierungspunkte doppelt zählen.</li><li>🥂 <b>Jahreswechsel-Bonus:</b> Eine Aufnahme mit genau 26 oder 27 Punkten bringt einen Extrapunkt, höchstens einen pro Spiel.</li><li>🏆 <b>Finale:</b> Platz 1 startet bei 201, jeder weitere Platz mit 20 Punkten mehr.</li></ul></div></div>
+    <div class="card"><h2>Wer spielt mit? <span class="mute small">4 bis ${MAXP} Personen</span></h2>${pickHTML()}
+    <div class="row" style="margin-top:22px"><button class="btn pri big" data-act="nyenew">🎆 Turnier starten</button><span class="mute small">${s.sel.filter(id=>who(id)).length} ausgewählt</span></div></div>`;
+  }
+  const k=T.res.length,cancel='<div class="row"><button class="btn sm dan" data-act="nyecancel">Turnier abbrechen</button></div>';
+  if(k>4){
+    const f=T.res[4],w=nyeP(f[0].id),l=nyeP(f[f.length-1].id);
+    return `<div class="card banner" style="text-align:center"><div style="font-size:64px">🏆</div><h2 style="font-size:28px;color:${w.color}">${esc(w.name)}</h2><p>gewinnt den Silvester-Mehrkampf!</p>
+    <table style="text-align:left"><tr><th>Platz</th><th>Spieler</th><th class="n">Finale</th></tr>${f.map(x=>`<tr><td>${['🥇','🥈','🥉'][x.rk-1]||x.rk}</td><td><b>${esc(nyeP(x.id).name)}</b></td><td class="n">${x.val}</td></tr>`).join('')}</table>
+    <p>🥂 Trostpreis: <b>${esc(l.name)}</b> schenkt das erste Getränk im neuen Jahr aus.</p><div class="row" style="justify-content:center"><button class="btn" data-act="evening">🌙 Abend-Zusammenfassung</button><button class="btn" data-act="nyecancel">Neues Turnier</button></div></div>
+    <div class="card"><h2>Punkte vor dem Finale</h2>${nyeStandings()}</div>`;
+  }
+  const s=NYE[k],tb=nyeTable(),run=G&&G.opts.nye;
+  let h=`<div class="card"><h2>🎆 Silvester-Mehrkampf</h2>${nyeProgram(k)}</div>`;
+  if(k)h+=`<div class="card"><h2>Zwischenstand</h2>${nyeStandings()}</div>`;
+  h+=`<div class="card banner"><h2>${s.i} ${k<4?'Spiel '+(k+1)+': ':''}${s.n}</h2><p style="margin-top:0;line-height:1.5">${s.t}</p>`;
+  if(run)return h+'<button class="btn pri big" data-act="nav" data-v="play">▶ Zurück zum laufenden Spiel</button></div>'+cancel;
+  if(s.jok)h+='<h3>🃏 Wer setzt den Joker?</h3><div class="row">'+tb.map(({p})=>{const j=T.jok[p.id],used=j!=null&&j!==k;return`<span class="chip ${j===k?'on':''}" style="--c:${p.color}${used?';opacity:.4':''}" data-act="nyejok" data-id="${p.id}"><i>${j===k?'🃏':''}</i>${esc(p.name)}${used?' <span class="mute small">verbraucht</span>':''}</span>`}).join('')+'</div><p class="mute small">Antippen: Die Platzierungspunkte zählen in diesem Spiel doppelt. Jeder hat nur einen Joker für den ganzen Abend.</p>';
+  if(k==2)h+='<h3>Teams</h3><div class="st">'+T.teams.map((ids,t)=>tile('Team '+TL[t],ids.map(id=>esc(nyeP(id).name)).join(' &amp; '))).join('')+'</div><div class="row" style="margin-top:10px"><button class="btn sm" data-act="nyeteam">🎲 Neu auslosen</button><button class="btn sm" data-act="nyeteam" data-v="1">⚖️ Nach Zwischenstand mischen</button></div>';
+  if(k==4)h+='<h3>Startwerte</h3><div class="st">'+tb.map(e=>tile('Platz '+e.rk,201+20*(e.rk-1),esc(e.p.name))).join('')+'</div>';
+  return h+`<div class="row" style="margin-top:22px"><button class="btn pri big" data-act="nyestart">▶ ${s.n} starten</button></div></div>`+cancel;
+}
+/* Admin-Test: siebenmal auf die Versionsnummer in den Einstellungen tippen. Läuft nur im Arbeitsspeicher –
+   gespeicherte Spiele, Spieler und ein laufendes Spiel bleiben unberührt und sind nach dem Beenden wieder da. */
+let admN=0,admT=0;
+function admTap(){
+  if(adm)return;
+  const n=Date.now();admN=n-admT<1500?admN+1:1;admT=n;if(admN<7)return;
+  admN=0;adm=true;nyeSeen=true;G=null;T=null;hist=[];dlg=null;editIdx=null;
+  if(botT){clearTimeout(botT);botT=null}
+  view='nye';render();scrollTo(0,0);toast('🧪 Admin-Test: Nichts wird gespeichert',5000);
+}
+/* Wirft das laufende Spiel mit zufälligen Würfen zu Ende */
+function admAuto(){
+  if(!adm||!G||G.done)return;
+  const c=db.cfg;db.cfg={...c,voice:false,sound:false,fx:false};dlg=null;editIdx=null;
+  for(let i=0;i<5000&&G&&!G.done;i++){
+    if(G.pending){confirmTurn(1);continue}
+    const p=G.players[G.cur],o=G.players.find(q=>q!==p&&!q.out);
+    throwDart(botHit(G.mode=='killer'?{s:p.kill?o.num:p.num,m:1}:botAim(p),25),1);
+  }
+  db.cfg=c;render();
+}
+/* Ist die App beim Startzeitpunkt schon offen, erscheint das Turnier von selbst */
+let nyeSeen=nyeOn();
+setInterval(()=>{
+  if(nyeSeen||!nyeOn())return;nyeSeen=true;
+  if(!lp&&!/INPUT/.test((document.activeElement||{}).tagName||''))render();
+  toast('🎆 Überraschung! Oben wartet der Silvester-Mehrkampf',8000);boom('win');
+},5000);
 
 /* ================= Export / Import ================= */
 function download(name,text,type){
@@ -1390,7 +1720,7 @@ function exportCSV(kind){
     for(const p of db.players){const s=stats(p.id);rows.push([p.name,s.games,s.mg,s.wins,s.mg?Math.round(s.wins/s.mg*100):'',num(s.avg,2),num(s.f9,2),s.dTry,s.dHit,s.coTry,s.coHit,s.coTry?Math.round(s.coHit/s.coTry*100):'',s.legsP,s.legsW,s.best,s.topFreq?s.topFreq[0]:'',s.c180,s.c140,s.c100,s.co,s.shortTxt,s.fast?s.fast.dur:'',s.topHits[0]?s.topHits[0][0]:'',s.all,s.miss,s.busts])}
   }else if(kind=='matches'){
     rows=[['Spiel-ID','Datum','Modus','Spieler','Sieger','Dauer (s)','Legs']];
-    for(const m of db.matches){const n=id=>(m.players.find(p=>p.id==id)||{}).name||'';rows.push([m.id,dt(m.date),modeLabel(m),m.players.map(p=>p.name+(p.left?' (ausgewechselt)':'')+(p.team!=null?' [Team '+'AB'[p.team]+']':'')+(p.res!=null&&m.mode!='x01'&&m.mode!='train'?' ('+p.res+')':'')).join(', '),m.players.filter(p=>isWin(m,p)).map(p=>p.name).join(' & ')||(m.unf?'vorzeitig beendet, ohne Sieger':''),m.dur,(m.legs||[]).map(l=>n(l.w)+' ('+l.darts+' Darts)').join(', ')])}
+    for(const m of db.matches){const n=id=>(m.players.find(p=>p.id==id)||{}).name||'';rows.push([m.id,dt(m.date),modeLabel(m),m.players.map(p=>p.name+(p.left?' (ausgewechselt)':'')+(p.team!=null?' [Team '+TL[p.team]+']':'')+(p.res!=null&&m.mode!='x01'&&m.mode!='train'?' ('+p.res+')':'')).join(', '),m.players.filter(p=>isWin(m,p)).map(p=>p.name).join(' & ')||(m.unf?'vorzeitig beendet, ohne Sieger':''),m.dur,(m.legs||[]).map(l=>n(l.w)+' ('+l.darts+' Darts)').join(', ')])}
   }else{
     rows=[['Spiel-ID','Datum','Modus','Leg','Spieler','Dart 1','Dart 2','Dart 3','Punkte','Überworfen']];
     for(const m of db.matches)for(const t of m.turns){const L=i=>t.d[i]?lab({s:t.d[i][0],m:t.d[i][1],o:t.d[i][2]}):'';rows.push([m.id,dt(m.date),modeLabel(m),t.leg,(m.players.find(p=>p.id==t.p)||{}).name,L(0),L(1),L(2),t.sc,t.bust?'ja':''])}
@@ -1446,10 +1776,10 @@ const acts={
   confirm:()=>confirmTurn(),
   undo:undo,
   endtrain:endTraining,
-  abort:()=>{if(confirm('Spiel wirklich verwerfen? Die Würfe werden nicht gespeichert.')){G=null;hist=[];editIdx=null;dlg=null;saveG();render()}},
+  abort:()=>{if(confirm('Spiel wirklich verwerfen? Die Würfe werden nicht gespeichert.')){if(G.opts.nye)view='nye';G=null;hist=[];editIdx=null;dlg=null;saveG();render()}},
   dlg:e=>{dlg=e.dataset.v||null;render()},
   endsave:()=>endEarly(null),
-  endwin:e=>{const p=G.players.find(q=>q.id==e.dataset.id);if(p&&confirm('Spiel beenden und als Sieg für '+(G.opts.teams?'Team '+'AB'[p.team]:p.name)+' werten?'))endEarly(p.id)},
+  endwin:e=>{const p=G.players.find(q=>q.id==e.dataset.id);if(p&&confirm('Spiel beenden und als Sieg für '+(G.opts.teams?'Team '+TL[p.team]:p.name)+' werten?'))endEarly(p.id)},
   subopen:()=>{if(G.turn.length||G.pending){toast('Bitte erst die laufende Aufnahme beenden bzw. bestätigen');return}const c=G.players[G.cur];subOut=c.bot?null:c.id;subIn=null;dlg='sub';render()},
   subout:e=>{subOut=e.dataset.id;render()},
   subin:e=>{subIn=e.dataset.id;render()},
@@ -1460,7 +1790,7 @@ const acts={
   bullwin:e=>setStarter(+e.dataset.i),
   subdo:()=>substitute(),
   menu:()=>{G=null;hist=[];dlg=null;saveG();render()},
-  rematch:()=>{const s=db.setup.sel;if(s.length>1)s.push(s.shift());save();newGame()},
+  rematch:()=>{const s=db.setup.sel;if(s.length>1)s.push(s.shift());save();if(G.mode=='advent')xmasStart();else newGame()},
   player:e=>{curP=e.dataset.id;view='player';render();scrollTo(0,0)},
   match:e=>{curM=e.dataset.id;view='match';render();scrollTo(0,0)},
   tog:e=>{const k=e.dataset.k;db.cfg[k]=!db.cfg[k];save();
@@ -1486,7 +1816,18 @@ const acts={
   updno:()=>{updSkip=newVer;$('#upd').hidden=true},
   updchk:()=>checkUpdate(1),
   imp:e=>importFile(e.dataset.v),
-  wipe:()=>{if(confirm('Wirklich ALLE Spieler und Spiele löschen?')&&confirm('Sicher? Das lässt sich nicht rückgängig machen.')){db.players=[];db.matches=[];db.setup.sel=[];db.sinceBackup=0;G=null;save();saveG();render()}}
+  wipe:()=>{if(confirm('Wirklich ALLE Spieler und Spiele löschen?')&&confirm('Sicher? Das lässt sich nicht rückgängig machen.')){db.players=[];db.matches=[];db.setup.sel=[];db.sinceBackup=0;G=null;T=null;saveT();save();saveG();render()}},
+  xmasstart:xmasStart,
+  admtap:admTap,
+  admauto:admAuto,
+  admend:()=>location.reload(),
+  nyenew:nyeNew,
+  nyestart:nyeStart,
+  nyenext:nyeNext,
+  nyeend:nyeEnd,
+  nyeteam:e=>{nyeTeams(e.dataset.v);render()},
+  nyejok:e=>{const id=e.dataset.id,k=T.res.length,j=T.jok[id];if(j===k)delete T.jok[id];else if(j!=null){toast('Dieser Joker ist schon verbraucht');return}else T.jok[id]=k;saveT();render()},
+  nyecancel:()=>{if(confirm(T.res.length>4?'Neues Turnier vorbereiten? Die Siegerehrung verschwindet, alle Spiele bleiben im Verlauf.':'Turnier wirklich abbrechen? Der Zwischenstand geht verloren.')){if(G&&G.opts.nye){G=null;hist=[];dlg=null;saveG()}T=null;saveT();render()}}
 };
 document.addEventListener('click',e=>{
   const b=e.target.closest('#board');
