@@ -39,7 +39,7 @@ h3{font-size:12px;margin:18px 0 8px;color:var(--mute);text-transform:uppercase;l
 .seg button{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:0 18px;min-height:var(--tap);cursor:pointer;font-weight:600}
 .seg button.on{background:var(--acc);border-color:var(--acc);color:var(--accink)}
 .seg.sm button{min-height:44px;padding:0 14px;font-size:14px}
-input[type=text]{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:0 14px;min-height:var(--tap);min-width:0}
+input[type=text],input[type=date]{color-scheme:dark;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:0 14px;min-height:var(--tap);min-width:0}
 .chip{display:inline-flex;align-items:center;gap:10px;background:var(--panel2);border:2px solid var(--line);border-radius:999px;padding:0 18px 0 10px;min-height:var(--tap);cursor:pointer;font-weight:600}
 .chip.on{border-color:var(--c)}
 .chip i{width:30px;height:30px;border-radius:50%;background:var(--c);display:inline-grid;place-items:center;font-style:normal;font-size:14px;color:#000;font-weight:800}
@@ -112,12 +112,24 @@ tr.click{cursor:pointer}
 .banner{border-color:var(--gold)}
 .badges{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
 .bd{display:flex;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.bd i{font-style:normal;font-size:26px;flex:none;width:34px;text-align:center}
+.bd>i{font-style:normal;font-size:26px;flex:none;width:34px;text-align:center}
 .bd b{display:block;font-size:14px}
 .bd small{color:var(--mute);font-size:12px;line-height:1.3;display:block}
 .bd.got{border-color:var(--gold)}
 .bd:not(.got){opacity:.45}
-.bd:not(.got) i{filter:grayscale(1)}
+.bd:not(.got)>i{filter:grayscale(1)}
+.bd.pg:not(.got){opacity:.85}
+.pb{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 4px}
+.pb i{display:block;height:100%;width:auto;background:var(--acc);border-radius:4px}
+.gl1{display:flex;gap:12px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.gl1.ok{border-color:var(--gold)}
+.fl{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.fl input{color:var(--text);font-size:16px}
+.yr{border-color:var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,var(--panel)),var(--panel) 65%)}
+.yrs{text-align:center;min-height:min(56vh,440px);display:flex;flex-direction:column;justify-content:center;padding:20px 8px}
+.yrs .yi{font-size:64px}
+.yrs .yb{font-size:clamp(36px,8vw,68px);font-weight:800;line-height:1.1;margin:8px 0;overflow-wrap:anywhere}
+.yrs p{font-size:18px;line-height:1.5;max-width:620px;margin:8px auto 0}
 .news{text-align:left;background:var(--panel2);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:14px}
 .news b{color:var(--gold)}
 .news div{margin-top:4px}
@@ -276,7 +288,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 <script>
 'use strict';
 /* ================= Daten ================= */
-const VER='2026.12.30.2', LS='dartdash.db.v1', LSG='dartdash.game.v2', MAXP=8;
+const VER='2026.12.30.3', LS='dartdash.db.v1', LSG='dartdash.game.v2', MAXP=8;
 const COLORS=['#22c55e','#3b82f6','#f59e0b','#ef4444','#a855f7','#14b8a6','#ec4899','#eab308'];
 let storageOk=true, adm=false;   // adm = Admin-Test: nichts wird gespeichert, Neuladen beendet ihn
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){storageOk=false;return null}}
@@ -308,6 +320,7 @@ const MODES={x01:'X01',cricket:'Cricket',atc:'Around the Clock',shanghai:'Shangh
 /* Killer gibt es nur im Turnier: nicht aufzählbar, taucht daher weder in der Modus-Auswahl noch bei den Auszeichnungen auf */
 Object.defineProperty(MODES,'killer',{value:'Killer'});
 Object.defineProperty(MODES,'advent',{value:'Adventskalender'});   // eigene Seite in der Weihnachtszeit
+Object.defineProperty(MODES,'drill',{value:'Übung'});   // nur über den Trainingsplan
 const TL='ABCD';   // Team-Buchstaben
 const OUTS={single:'Single Out',double:'Double Out',master:'Master Out'};
 function modeLabel(m){
@@ -319,13 +332,14 @@ function modeLabel(m){
   if(m.mode=='shanghai')return 'Shanghai · '+(o.rounds||7)+' Runden';
   if(m.mode=='golf')return 'Golf · '+(o.holes||9)+' Löcher';
   if(m.mode=='score')return 'Scoring-Challenge · '+o.turns*3+' Darts';
+  if(m.mode=='drill')return 'Übung · '+(Array.isArray(o.f)?fName(o.f)+' · ':'')+(+o.turns||10)*3+' Darts';
   return MODES[m.mode];
 }
 const SCORING=m=>m=='x01'||m=='train'||m=='score';          // Modi mit 3-Dart-Average
-const POINTS=m=>['shanghai','bob','cricket','halve','golf','baseball','killer','advent'].includes(m);
-const ROUNDED=m=>['shanghai','bob','halve','golf','baseball','score'].includes(m);   // Modi mit fester Rundenzahl
+const POINTS=m=>['shanghai','bob','cricket','halve','golf','baseball','killer','advent','drill'].includes(m);
+const ROUNDED=m=>['shanghai','bob','halve','golf','baseball','score','drill'].includes(m);   // Modi mit fester Rundenzahl
 const LOW=m=>m=='golf';                                                              // weniger ist besser
-const UNIT=m=>m=='golf'?'Schläge':m=='baseball'?'Runs':m=='killer'?'Leben':'Punkte';
+const UNIT=m=>m=='golf'?'Schläge':m=='baseball'?'Runs':m=='killer'?'Leben':m=='drill'?'Treffer':'Punkte';
 /* Bestwerte je Modus und Länge (Golf 9/18 Löcher, Scoring 30/60/99 Darts getrennt) */
 const MBL={shanghai7:'Shanghai (7 Runden)',shanghai20:'Shanghai (20 Runden)',halve:'Halve-It',baseball:'Baseball',golf9:'Golf (9 Löcher)',golf18:'Golf (18 Löcher)',score10:'Scoring-Challenge (30 Darts)',score20:'Scoring-Challenge (60 Darts)',score33:'Scoring-Challenge (99 Darts)'};
 const mbKey=m=>m.mode=='shanghai'?'shanghai'+((m.opts||{}).rounds||7):m.mode=='golf'?'golf'+((m.opts||{}).holes||9):m.mode=='score'?'score'+(m.opts||{}).turns:(m.opts||{}).tg?m.mode+'_kurz':m.mode;
@@ -505,7 +519,7 @@ function resetLeg(){
   for(const p of G.players){
     p.legDarts=0;p.last=null;
     if(G.mode=='x01'){p.score=p.start??G.opts.start;p.in=G.opts.in!='double'}
-    if(['train','shanghai','golf','baseball','score'].includes(G.mode))p.score=0;
+    if(['train','shanghai','golf','baseball','score','drill'].includes(G.mode))p.score=0;
     if(G.mode=='bob')p.score=27;
     if(G.mode=='halve')p.score=40;
     if(G.mode=='advent'){p.score=0;p.dbl=0}
@@ -552,6 +566,7 @@ function applyDart(t){
   }else if(G.mode=='baseball'){
     if(t.m&&t.s==G.round)p.score+=t.m;
   }else if(G.mode=='score'){p.score+=v}
+  else if(G.mode=='drill'){if(drillHit(t,G.opts.f))p.score++}
   else if(G.mode=='advent')advHit(t).filter(advShut).forEach(n=>advOpen(n,p));
   else if(G.mode=='killer'&&t.m){
     const q=G.players.find(o=>o.num==t.s&&!o.out);
@@ -622,7 +637,7 @@ function confirmTurn(fromBot){
   else{
     if(sc==180)fx('max');
     if(G.mode=='advent'){}   // Türchen wurden schon angesagt
-    else if(G.mode!='atc')say(G.mode=='killer'?(sc?sc==1?'Ein Leben weg':sc+' Leben weg':'Kein Treffer'):G.mode=='halve'&&sc<0?'Halbiert':G.mode=='golf'?sc+(sc==1?' Schlag':' Schläge'):G.mode=='baseball'?sc+(sc==1?' Run':' Runs'):String(sc),1);else if(typeof speechSynthesis!='undefined')speechSynthesis.cancel();
+    else if(G.mode!='atc')say(G.mode=='killer'?(sc?sc==1?'Ein Leben weg':sc+' Leben weg':'Kein Treffer'):G.mode=='drill'?(sc?sc+' Treffer':'Kein Treffer'):G.mode=='halve'&&sc<0?'Halbiert':G.mode=='golf'?sc+(sc==1?' Schlag':' Schläge'):G.mode=='baseball'?sc+(sc==1?' Run':' Runs'):String(sc),1);else if(typeof speechSynthesis!='undefined')speechSynthesis.cancel();
     pbSay();next();
   }
 }
@@ -742,7 +757,7 @@ function advance(){
   do{i=(i+1)%n;if(i==G.starter&&rb){G.round++;rolled=true}}while(G.players[i].out);
   G.cur=i;
   if(rolled){
-    const max=G.mode=='bob'?21:G.mode=='halve'?halveL().length:G.mode=='baseball'?9:G.mode=='golf'?G.opts.holes:G.mode=='score'?G.opts.turns:G.opts.rounds;
+    const max=G.mode=='bob'?21:G.mode=='halve'?halveL().length:G.mode=='baseball'?9:G.mode=='golf'?G.opts.holes:G.mode=='score'||G.mode=='drill'?G.opts.turns:G.opts.rounds;
     if(G.round>max){
       const mx=Math.max(...G.players.map(q=>q.score)),tie=G.players.filter(q=>q.score==mx).length>1;
       if(G.mode!='shanghai'||!tie||G.round>20){finishTop();return}
@@ -752,6 +767,7 @@ function advance(){
   markTurn();
 }
 function finishTop(){
+  if(G.mode=='drill'){finish(null);return}
   const low=LOW(G.mode),b=G.players.reduce((a,q)=>(low?q.score<a.score:q.score>a.score)?q:a);
   if(G.players.length>1&&G.players.filter(q=>q.score==b.score).length>1){G.tie=1;toast('Unentschieden!');finish(null);return}
   finish(G.mode=='bob'&&b.score<=0?null:b.id);
@@ -774,6 +790,7 @@ function finish(wid,unf){
       if(MBL[k]&&!unf&&p.score!=null&&o!=null&&(LOW(G.mode)?p.score<o:p.score>o))G.news.push(p.name+': '+MBL[k]+'-Bestwert '+p.score+' '+UNIT(G.mode)+' (bisher '+o+')');
     }
     const nb=badgeIds(stats(p.id)).filter(k=>!b.bd.includes(k));if(nb.length)G.badges[p.id]=nb;
+    const gd=goalCheck(p.id,G.id);if(gd.length)(G.goals=G.goals||[]).push(...gd.map(t=>p.name+': '+t));
   }
   save();
 }
@@ -811,7 +828,7 @@ function undo(){
   if(botT){clearTimeout(botT);botT=null}
   while(hist.length&&!G.done&&G.players[G.cur].bot)G=JSON.parse(hist.pop());   // Würfe des Computers überspringen
   if(cast()!=c0)syncSel();   // Wechsel zurückgenommen: Auswahl ebenfalls
-  const n=db.matches.length;db.matches=db.matches.filter(m=>m.id!=id);if(db.matches.length!=n){db.sinceBackup=Math.max(0,db.sinceBackup-1);save()}
+  const n=db.matches.length;db.matches=db.matches.filter(m=>m.id!=id);if(db.matches.length!=n){goalUndo(id);db.sinceBackup=Math.max(0,db.sinceBackup-1);save()}
   saveG();render();
 }
 function endTraining(){
@@ -856,15 +873,16 @@ function boardSVG(o={}){
 
 /* ================= Statistik ================= */
 const DIST=[['0–39',0,39],['40–59',40,59],['60–79',60,79],['80–99',80,99],['100–139',100,139],['140–179',140,179],['180',180,180]];
-function stats(pid,days=0){
+function stats(pid,days=0,rg){   // rg = [von, bis) als Zeitstempel
   const since=days?Date.now()-days*864e5:0;
   const s={games:0,mg:0,wins:0,pts:0,darts:0,best:0,freq:{},c180:0,c140:0,c100:0,co:0,short:{},hits:{},seg:{},miss:0,all:0,f9p:0,f9d:0,fast:null,modes:{},
-    trend:[],dist:DIST.map(()=>0),nTurns:0,coTry:0,coHit:0,legsP:0,legsW:0,wDarts:0,h2h:{},bob:null,mb:{},fat:[],nSess:0,busts:0,dbl:{},dTry:0,dHit:0,streak:0,bestAvg:0,wl:0,coBull:0,c170:0,shInst:0,botMax:0,outs:{},outN:0};
+    trend:[],dist:DIST.map(()=>0),nTurns:0,coTry:0,coHit:0,legsP:0,legsW:0,wDarts:0,h2h:{},bob:null,mb:{},fat:[],nSess:0,busts:0,dbl:{},dTry:0,dHit:0,streak:0,bestAvg:0,wl:0,coBull:0,c170:0,shInst:0,botMax:0,outs:{},outN:0,aim:{}};
+  const aim=(n,mu,hit)=>(s.aim[fKey([n,mu])]=s.aim[fKey([n,mu])]||[]).push(hit?1:0);   // gezielte Darts je Feld, der Reihe nach
   let cs=0,sess=0,prevD=-Infinity,mySess=-1,sTurn=0;
   for(const m of db.matches){
     // Ein neuer Abend beginnt, wenn zwischen zwei Spielen mehr als 4 Stunden liegen
     if(m.date-prevD>4*36e5)sess++;prevD=m.date;
-    if(m.date<since||!m.players.some(p=>p.id==pid))continue;
+    if(m.date<since||(rg&&(m.date<rg[0]||m.date>=rg[1]))||!m.players.some(p=>p.id==pid))continue;
     const me=m.players.find(p=>p.id==pid),won=isWin(m,me),multi=isMulti(m,me);
     s.games++;s.modes[m.mode]=(s.modes[m.mode]||0)+1;
     if(multi){
@@ -902,15 +920,25 @@ function stats(pid,days=0){
         for(const[n,mu]of t.d){
           if(!isIn){if(mu==2)isIn=true;else continue}
           const f=m.opts.out=='single'?0:rr==50?25:rr<=40&&rr%2==0?rr/2:0;
-          if(f){const e=s.dbl[f]=s.dbl[f]||[0,0];e[0]++;s.dTry++;if(n==f&&mu==2){e[1]++;s.dHit++}}
+          if(f){const e=s.dbl[f]=s.dbl[f]||[0,0];e[0]++;s.dTry++;aim(f,2,n==f&&mu==2);if(n==f&&mu==2){e[1]++;s.dHit++}}
           rr-=n*mu;if(rr<2)break;
         }
         if(isIn)inn[k]=1;
       }
     }
+    // Modi, in denen das Ziel jedes Darts feststeht (ohne Auswechslungen, Teams und Turnier)
+    if(['bob','drill','atc','shanghai','golf','baseball'].includes(m.mode)&&!(m.opts||{}).nye&&me.team==null&&!me.from&&!m.players.some(q=>q.left)){
+      let r=0,tg=1;
+      for(const t of m.turns)if(t.p==pid){r++;for(const[n,mu]of t.d){
+        if(m.mode=='bob')aim(r<=20?r:25,2,mu==2&&n==(r<=20?r:25));
+        else if(m.mode=='drill'){const f=m.opts&&m.opts.f;if(Array.isArray(f))aim(f[0],f[1],drillHit({s:n,m:mu},f))}
+        else if(m.mode=='atc'){const h=mu>0&&n==tg;aim(tg,0,h);if(h)tg=tg==20?25:tg+1}
+        else aim(r,0,mu>0&&n==r);
+      }}
+    }
     if(m.mode=='shanghai'&&won&&lastT&&lastT.d.length==3&&new Set(lastT.d.map(d=>d[0])).size==1&&new Set(lastT.d.map(d=>d[1])).size==3&&lastT.d.every(d=>d[1]))s.shInst++;
     if(m.mode=='x01'){
-      if(md){s.trend.push({d:m.date,v:mp/md*3,l:m.opts.start});if(md>=9&&mp/md*3>s.bestAvg)s.bestAvg=mp/md*3}
+      if(md){s.trend.push({d:m.date,n:md,v:mp/md*3,l:m.opts.start});if(md>=9&&mp/md*3>s.bestAvg)s.bestAvg=mp/md*3}
       (m.legs||[]).forEach((l,li)=>{
         // Legs zählen, in denen die Person dabei war (wichtig bei Auswechslungen)
         const L=li+1;if((me.left&&L>Math.max(0,...myLegs))||(me.from&&L<me.from))return;
@@ -999,14 +1027,204 @@ function trendSVG(tr){
   return h+`</svg><p class="mute small" style="margin:6px 0 0">Gestrichelt: Mittelwert der gezeigten Spiele (${num(mean)})${tr.length==30?' · letzte 30 Spiele':''}</p>`;
 }
 
+/* ================= Fortschritt bei Auszeichnungen ================= */
+/* f = Anteil 0–1 für den Balken, t = Text. Auszeichnungen ohne Eintrag kennen nur „geschafft“ oder „noch nicht“. */
+const de=n=>Number(n).toLocaleString('de-DE'),fl1=x=>Math.floor(x*10)/10;
+const prg=(v,m,u,f=de)=>({f:Math.max(0,Math.min(1,(v||0)/m)),t:f(v||0)+' von '+f(m)+(u?' '+u:'')});
+const prgLow=(v,m,u)=>v?{f:Math.min(1,m/v),t:'Bisher '+v+', nötig '+m+' '+u}:null;   // weniger ist besser
+const PROG={
+  g25:s=>prg(s.games,25,'Spielen'),g100:s=>prg(s.games,100,'Spielen'),d1k:s=>prg(s.all,1000,'Darts'),d5k:s=>prg(s.all,5000,'Darts'),
+  w10:s=>prg(s.wins,10,'Siegen'),w50:s=>prg(s.wins,50,'Siegen'),st3:s=>prg(s.streak,3,'Siegen in Folge'),st5:s=>prg(s.streak,5,'Siegen in Folge'),
+  t100:s=>prg(s.best,100,'Punkten'),t140:s=>prg(s.best,140,'Punkten'),t180:s=>prg(s.best,180,'Punkten'),t180x:s=>prg(s.c180,10,'Aufnahmen mit 180'),
+  c100:s=>prg(s.co,100,'beim höchsten Finish'),c170:s=>prg(s.co,170,'beim höchsten Finish'),
+  dq:s=>s.dTry<20?prg(s.dTry,20,'Versuchen aufs Doppel'):prg(Math.floor(s.dHit/s.dTry*100),30,'% Doppelquote'),
+  l21:s=>prgLow(s.short[501],21,'Darts'),l15:s=>prgLow(s.short[501],15,'Darts'),
+  a60:s=>prg(fl1(s.bestAvg),60,'beim besten Average'),a80:s=>prg(fl1(s.bestAvg),80,'beim besten Average'),
+  all:s=>prg(['x01','cricket','atc','shanghai','bob','train'].filter(k=>s.modes[k]).length,6,'Modi'),
+  all10:s=>prg(Object.keys(MODES).filter(k=>s.modes[k]).length,Object.keys(MODES).length,'Modi'),
+  par:s=>prgLow(s.mb.golf9,27,'Schläge'),hv:s=>prg(s.mb.halve,300,'Punkten'),hr:s=>prg(s.mb.baseball,30,'Runs'),sc1k:s=>prg(s.mb.score20,1000,'Punkten')
+};
+const pbar=f=>`<div class="pb"><i style="width:${(Math.max(0,Math.min(1,f))*100).toFixed(1)}%"></i></div>`;
+function badgeList(s,got){
+  const open=BADGES.filter(b=>!got.includes(b[0])).map(b=>({b,p:PROG[b[0]]?PROG[b[0]](s):null}));
+  open.sort((a,b)=>(b.p?b.p.f:0)-(a.p?a.p.f:0));   // fast geschaffte zuerst
+  return BADGES.filter(b=>got.includes(b[0])).map(b=>badgeHTML(b,true)).join('')+
+    open.map(({b,p})=>`<div class="bd pg"><i>${b[1]}</i><div style="flex:1;min-width:0"><b>${b[2]}</b><small>${b[3]}</small>${p?pbar(p.f)+`<small>${p.t}</small>`:''}</div></div>`).join('');
+}
+
+/* ================= Persönliche Ziele ================= */
+/* Gespeichert am Profil: {id, k = Art, v = Zielwert, t = Start, by = Frist, done = erreicht am, dm = Spiel, in dem es erreicht wurde}.
+   Gezählt werden nur Spiele seit dem Anlegen des Ziels. */
+const GOALS={
+  avg:{l:'Average',d:'Average deiner letzten 5 X01-Spiele',max:180,f:v=>num(fl1(v)),val:s=>{const t=s.trend.slice(-5),n=t.reduce((a,x)=>a+x.n,0);return n?t.reduce((a,x)=>a+x.v*x.n,0)/n:0},
+    need:s=>s.trend.length<5?'Zählt ab 5 X01-Spielen, bisher '+s.trend.length:'',sug:s=>Math.min(180,Math.round(isFinite(s.avg)?s.avg:35)+5)},
+  dq:{l:'Doppelquote',d:'Doppelquote in Prozent (X01 mit Double oder Master Out)',max:100,f:v=>Math.floor(v)+' %',val:s=>s.dTry?s.dHit/s.dTry*100:0,
+    need:s=>s.dTry<20?'Zählt ab 20 Darts aufs Doppel, bisher '+s.dTry:'',sug:s=>Math.min(100,(s.dTry?Math.round(s.dHit/s.dTry*100):15)+5)},
+  co:{l:'Finish',d:'Ein Finish mit mindestens so vielen Punkten',max:180,f:de,val:s=>s.co,sug:s=>Math.min(170,(s.co||30)+10)},
+  best:{l:'Aufnahme',d:'Eine Aufnahme mit mindestens so vielen Punkten',max:180,f:de,val:s=>s.best,sug:s=>s.best<100?100:s.best<140?140:180},
+  c180:{l:'180er',d:'So viele 180er werfen',max:9999,f:de,val:s=>s.c180,sug:()=>1},
+  wins:{l:'Siege',d:'So viele Spiele gegen andere gewinnen',max:9999,f:de,val:s=>s.wins,sug:()=>10},
+  games:{l:'Spiele',d:'So viele Spiele spielen',max:9999,f:de,val:s=>s.games,sug:()=>25},
+  all:{l:'Darts',d:'So viele Darts werfen',max:999999,f:de,val:s=>s.all,sug:()=>1000}
+};
+const goalOk=g=>!!g&&typeof g=='object'&&typeof g.id=='string'&&Object.keys(GOALS).includes(g.k)&&Number.isFinite(g.v)&&g.v>0&&Number.isFinite(g.t)&&(!g.by||(/^\d{4}-\d\d-\d\d$/.test(g.by)&&isFinite(goalEnd(g))));
+const goalEnd=g=>g.by?new Date(g.by+'T23:59:59').getTime():Infinity;
+const goalsOf=p=>(Array.isArray(p.goals)?p.goals:[]).filter(goalOk);
+const isoDay=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function goalState(p,g){
+  const D=GOALS[g.k],s=stats(p.id,0,[g.t,goalEnd(g)+1]),v=D.val(s),need=D.need?D.need(s):'',ok=!!g.done||(v>=g.v&&!need);
+  return{v,need,ok,late:!ok&&Date.now()>goalEnd(g),f:ok?1:Math.min(1,v/g.v)};
+}
+/* Nach jedem Spiel: frisch erreichte Ziele merken */
+function goalCheck(pid,mid){
+  const p=db.players.find(q=>q.id==pid),out=[];if(!p)return out;
+  for(const g of goalsOf(p))if(!g.done&&goalState(p,g).ok){g.done=Date.now();g.dm=mid;out.push(GOALS[g.k].l+' '+GOALS[g.k].f(g.v))}
+  return out;
+}
+const goalUndo=mid=>db.players.forEach(p=>goalsOf(p).forEach(g=>{if(g.dm==mid){delete g.done;delete g.dm}}));
+let gf=null;   // offenes Formular für ein neues Ziel
+function goalForm(p,k,by){
+  const d=new Date();d.setMonth(d.getMonth()+3);
+  gf={p:p.id,k,v:GOALS[k].sug(stats(p.id)),by:by==null?isoDay(d):by};
+}
+function goalSave(){
+  const p=db.players.find(q=>gf&&q.id==gf.p);if(!p)return;
+  const v=parseFloat($('#gval').value.replace(',','.')),by=$('#gby').value,D=GOALS[gf.k];
+  if(!(v>0)||v>D.max){toast('Bitte einen Zielwert zwischen 1 und '+de(D.max)+' eingeben');return}
+  if(gf.k!='avg'&&v%1){toast('Bitte eine ganze Zahl eingeben');return}
+  if(by&&by<isoDay(new Date())){toast('Die Frist liegt in der Vergangenheit');return}
+  p.goals=goalsOf(p);p.goals.push({id:uid(),k:gf.k,v,t:Date.now(),by:by||null});gf=null;save();render();toast('🎯 Ziel gespeichert');
+}
+function goalsHTML(p){
+  const gs=goalsOf(p).map(g=>({g,s:goalState(p,g)})).sort((a,b)=>(a.s.ok-b.s.ok)||(a.s.late-b.s.late));
+  let h='<div class="card"><h2>🎯 Persönliche Ziele</h2>';
+  if(!gs.length&&!gf)h+='<p class="mute small" style="margin-top:0">Setz dir ein Ziel, zum Beispiel einen Average von 50 oder zehn Siege. Gezählt wird ab dem Moment, in dem du es anlegst.</p>';
+  h+=gs.map(({g,s})=>{const D=GOALS[g.k],by=g.by?new Date(g.by+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}):'';
+    const info=s.ok?'✅ Erreicht'+(g.done?' am '+new Date(g.done).toLocaleDateString('de-DE'):''):(s.late?'⌛ Frist abgelaufen am '+by:by?'Bis '+by:'Ohne Frist')+(s.need?' · '+s.need:'');
+    return `<div class="gl1 ${s.ok?'ok':''}"><div style="flex:1;min-width:0"><b>${D.l}: ${D.f(g.v)}</b><div class="mute small">${D.d}</div>${pbar(s.f)}<div class="small">${s.ok?'':'<b>'+D.f(s.v)+'</b> von '+D.f(g.v)+' · '}<span class="mute">${info}</span></div></div><button class="btn sm dan" data-act="goaldel" data-id="${esc(g.id)}" data-p="${esc(p.id)}" aria-label="Ziel löschen">🗑</button></div>`}).join('');
+  if(gf&&gf.p==p.id)h+=`<h3>Was möchtest du erreichen?</h3><div class="seg sm">${Object.entries(GOALS).map(([k,D])=>`<button data-act="goalk" data-v="${k}" class="${gf.k==k?'on':''}">${D.l}</button>`).join('')}</div>
+    <p class="mute small">${GOALS[gf.k].d}</p><div class="row"><label class="fl">Zielwert<input type="text" inputmode="decimal" id="gval" value="${gf.v}" maxlength="7" style="width:110px"></label><label class="fl">Frist (freiwillig)<input type="date" id="gby" value="${esc(gf.by)}" min="${isoDay(new Date())}"></label></div>
+    <div class="row" style="margin-top:12px"><button class="btn pri" data-act="goalsave">Ziel speichern</button><button class="btn" data-act="goalno">Abbrechen</button></div>`;
+  else h+=`<button class="btn sm" data-act="goalnew" data-id="${p.id}" style="margin-top:6px">+ Neues Ziel</button>`;
+  return h+'</div>';
+}
+
+/* ================= Trainingsplan ================= */
+/* Drei Übungen, je dreimal in einer Woche. Gespeichert am Profil: {t = Start, ex:[{m = Modus, f = Feld, b = [Treffer, Darts] vorher, goal}]}.
+   Welche Übung wie oft geschafft ist, wird aus dem Verlauf gezählt. */
+const PLAN_N=3,PLAN_D=7*864e5,AIM_N=60;
+const fKey=f=>'FSDT'[f[1]]+f[0],fName=f=>f[1]==2?(f[0]==25?'Bull':'D'+f[0]):f[1]==3?'T'+f[0]:'Feld '+f[0];
+const drillHit=(t,f)=>t.m>0&&t.s==f[0]&&(!f[1]||t.m==f[1]);
+const exOk=e=>!!e&&(['bob','atc'].includes(e.m)||(e.m=='score'&&Number.isFinite(e.goal))||(e.m=='drill'&&Number.isFinite(e.goal)&&Array.isArray(e.f)&&Number.isInteger(e.f[0])&&e.f[0]>=1&&e.f[0]<=20&&[0,2].includes(e.f[1])&&Array.isArray(e.b)&&e.b.length==2&&e.b.every(Number.isFinite)));
+const planOf=p=>p.plan&&Number.isFinite(p.plan.t)&&Array.isArray(p.plan.ex)&&p.plan.ex.length&&p.plan.ex.every(exOk)?p.plan:null;
+/* Schwächstes Feld aus den letzten 60 gezielten Darts je Feld. Wenige Versuche werden vorsichtiger bewertet. */
+function weakest(s,m,fields){
+  const c=fields.map(n=>{const a=(s.aim[fKey([n,m])]||[]).slice(-AIM_N),h=a.reduce((x,y)=>x+y,0);return{n,a:a.length,h,q:(h+(m?1:2))/(a.length+(m?8:6))}}).filter(e=>e.a>=6);
+  return c.sort((x,y)=>x.q-y.q)[0]||null;
+}
+function planNew(pid){
+  const p=db.players.find(q=>q.id==pid);if(!p)return;
+  const s=stats(pid),ex=[];
+  const drill=(w,m)=>ex.push({m:'drill',f:[w.n,m],b:[w.h,w.a],goal:Math.min(30,Math.max(2,Math.ceil(30*w.h/w.a)+1))});
+  const d=weakest(s,2,DPREF.slice(0,10))||weakest(s,2,DPREF);if(d)drill(d,2);else ex.push({m:'bob'});
+  const f=weakest(s,0,[20,19,18,17,16,15])||weakest(s,0,[14,13,12,11,10,9,8,7,6,5,4,3,2,1]);if(f)drill(f,0);else ex.push({m:'atc'});
+  ex.push({m:'score',goal:s.darts>=30?Math.min(3600,Math.ceil(s.avg*1.05*20/10)*10):0});
+  p.plan={t:Date.now(),ex};save();render();
+}
+const exCount=(p,t,e)=>db.matches.filter(m=>m.date>=t&&!m.unf&&m.mode==e.m&&m.players.some(q=>q.id==p.id&&!q.left)&&(e.m!='drill'||(m.opts.f&&m.opts.f[0]==e.f[0]&&m.opts.f[1]==e.f[1]))&&(e.m!='score'||m.opts.turns==20)).length;
+const exOpts=e=>e.m=='drill'?{f:e.f,turns:10,goal:e.goal,pl:1}:e.m=='score'?{turns:20,pl:1}:e.m=='atc'?{bull:false,pl:1}:{pl:1};
+function soloStart(p,mode,opts){
+  if(G&&!G.done){toast('Bitte erst das laufende Spiel beenden');return}
+  mkGame(mode,opts,[{id:p.id,name:p.name,color:p.color}]);resetLeg();hist=[];editIdx=null;dlg=null;bullBot=null;view='play';saveG();render();scrollTo(0,0);
+}
+function planHTML(p){
+  const pl=planOf(p);let h='<div class="card"><h2>🏋️ Trainingsplan</h2>';
+  const nb=(l,c)=>`<button class="btn ${c}" data-act="plannew" data-id="${p.id}" style="margin-top:6px">${l}</button>`;
+  if(!pl)return h+'<p class="mute small" style="margin-top:0">Die App schaut, welche Felder dir am schwersten fallen, und stellt dir daraus drei kurze Übungen für eine Woche zusammen.</p>'+nb('Trainingsplan erstellen','pri sm')+'</div>';
+  const cn=pl.ex.map(e=>exCount(p,pl.t,e)),all=cn.every(n=>n>=PLAN_N),old=Date.now()-pl.t>PLAN_D,since=stats(p.id,0,[pl.t,Infinity]);
+  h+=`<p class="mute small" style="margin-top:0">${all?'🎉 Alles geschafft! Zeit für einen neuen Plan.':old?'Die Woche ist um. Mit einem neuen Plan schaut die App noch einmal auf deine aktuellen Werte.':'Jede Übung dreimal, bis '+new Date(pl.t+PLAN_D).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+'.'}</p>`;
+  h+=pl.ex.map((e,i)=>{
+    let t,w;
+    if(e.m=='drill'){
+      const a=since.aim[fKey(e.f)]||[],k=a.reduce((x,y)=>x+y,0);
+      t=fName(e.f)+' treffen';w=`${e.f[1]?'Dein schwächstes Doppel':'Dein schwächstes Feld'}: zuletzt ${pct(e.b[0],e.b[1])} (${e.b[0]} von ${e.b[1]} Darts). 30 Darts darauf, Ziel: ${e.goal} Treffer.`+(a.length?` <b>Seit Planstart ${pct(k,a.length)}</b> (${k} von ${a.length}).`:'');
+    }else if(e.m=='bob'){t="Bob's 27";w='Reihum auf alle Doppel. Danach kennt die App deine Doppel und kann gezielt Übungen vorschlagen.'}
+    else if(e.m=='atc'){t='Around the Clock';w='Einmal von 1 bis 20. Danach weiß die App, welche Felder dir schwerfallen.'}
+    else{t='Scoring-Challenge';w='60 Darts auf Punkte.'+(e.goal?` Ziel: ${de(e.goal)} Punkte, etwas mehr als dein Average.`:'')+(since.mb.score20!=null?` <b>Bestes Ergebnis seit Planstart: ${de(since.mb.score20)}</b>.`:'')}
+    const n=Math.min(cn[i],PLAN_N);
+    return `<div class="gl1 ${n>=PLAN_N?'ok':''}"><div style="flex:1;min-width:0"><b>${n>=PLAN_N?'✅ ':''}${t}</b><div class="mute small" style="line-height:1.4">${w}</div>${pbar(n/PLAN_N)}<div class="small">${n} von ${PLAN_N} geschafft</div></div><button class="btn sm ${n>=PLAN_N?'':'pri'}" data-act="plango" data-id="${p.id}" data-i="${i}">Start</button></div>`;
+  }).join('');
+  return h+nb('Neuen Plan erstellen',all||old?'pri sm':'sm')+'</div>';
+}
+
+/* ================= Jahresrückblick ================= */
+/* Erscheint am 1. Januar für das vergangene Jahr. Der Silvesterabend zählt bis 6 Uhr früh noch zum alten Jahr. */
+const yrRange=y=>[new Date(y,0,1,6).getTime(),new Date(y+1,0,1,6).getTime()],yrOf=d=>new Date(d-6*36e5).getFullYear();
+const yrList=pid=>[...new Set(db.matches.filter(m=>m.players.some(p=>p.id==pid)).map(m=>yrOf(m.date)))].filter(y=>y<new Date().getFullYear()).sort((a,b)=>b-a);
+let yr=null;   // {y, p, i, sl}
+function yrBanner(){
+  if(new Date().getMonth())return '';
+  const y=new Date().getFullYear()-1,ps=db.players.filter(p=>yrList(p.id).includes(y));if(!ps.length)return '';
+  return `<div class="card banner"><h2>🎁 Euer Dartjahr ${y}</h2><p class="mute" style="margin-top:0">Der Jahresrückblick ist da. Wer möchte zuerst?</p><div class="row">${ps.map(p=>`<button class="btn" style="border-color:${p.color}" data-act="yropen" data-id="${p.id}" data-v="${y}">${esc(p.name)}</button>`).join('')}</div></div>`;
+}
+function yrSlides(p,y){
+  const rg=yrRange(y),s=stats(p.id,0,rg),A=[],inY=d=>d>=rg[0]&&d<rg[1],day=d=>new Date(d).toLocaleDateString('de-DE',{day:'numeric',month:'long'});
+  const mine=db.matches.filter(m=>inY(m.date)&&m.players.some(q=>q.id==p.id)),turns=mine.reduce((a,m)=>a+m.turns.filter(t=>t.p==p.id).length,0);
+  const ev=evenings().map(E=>E.filter(m=>mine.includes(m))).filter(E=>E.length),pl=(n,a,b)=>n==1?a:b;
+  const add=(i,k,b,t)=>A.push({i,k,b,t});
+  add('🎯','Dein Dartjahr '+y,esc(p.name),`${de(s.games)} ${pl(s.games,'Spiel','Spiele')} an ${de(ev.length)} ${pl(ev.length,'Spieleabend','Spieleabenden')}. Schauen wir mal, was da alles los war.`);
+  const m=turns*4.74;   // 2,37 m Abwurflinie, hin und zurück
+  add('🏹','So viel hast du geworfen',de(s.all)+' Darts',`Beim Holen der Pfeile bist du rund ${m>=1000?num(m/1000)+' Kilometer':de(Math.round(m))+' Meter'} gelaufen.`);
+  if(s.darts>=30){
+    const t=s.trend,n=5,av=a=>a.reduce((x,e)=>x+e.v*e.n,0)/a.reduce((x,e)=>x+e.n,0);let x='';
+    if(t.length>=2*n){const a=av(t.slice(0,n)),z=av(t.slice(-n));x=z-a>=1?`Von ${num(a)} in den ersten fünf X01-Spielen auf ${num(z)} in den letzten fünf: Das Üben zahlt sich aus!`:a-z>=1?`Gestartet mit ${num(a)}, zuletzt ${num(z)}. Im neuen Jahr ist wieder Luft nach oben.`:`Vom ersten bis zum letzten Spiel erstaunlich konstant.`}
+    add('📈','Dein Average','Ø '+num(s.avg),(s.bestAvg?`Dein bestes Spiel lag bei ${num(s.bestAvg)}. `:'')+x);
+  }
+  if(s.best)add(s.c180?'🌟':'💥','Deine höchste Aufnahme',de(s.best),s.c180?`${de(s.c180)} Mal die perfekte 180!`:s.c100+s.c140?`Insgesamt ${de(s.c100+s.c140)} ${pl(s.c100+s.c140,'Aufnahme','Aufnahmen')} mit 100 oder mehr.`:'Die erste 100 wartet im neuen Jahr.');
+  if(s.co)add('🏁','Dein schönstes Finish',de(s.co),`${de(s.coHit)} ${pl(s.coHit,'Leg','Legs')} hast du selbst ausgemacht.`);
+  const sg=Object.entries(s.seg).map(([k,v])=>[...k.split('_').map(Number),v]),by={};sg.forEach(([n,,v])=>by[n]=(by[n]||0)+v);
+  const fav=Object.entries(by).sort((a,b)=>b[1]-a[1])[0],db2=sg.filter(e=>e[1]==2).sort((a,b)=>b[2]-a[2])[0];
+  if(fav)add('❤️','Dein Lieblingsfeld',fav[0]==25?'Bull':'Die '+fav[0],`${de(fav[1])} ${pl(fav[1],'Treffer','Treffer')}.`+(db2?` Dein häufigstes Doppel: ${db2[0]==25?'Bull':'D'+db2[0]}, ${de(db2[2])} Mal getroffen.`:''));
+  const es=ev.map(E=>{let a=0,d=0,w=0;for(const m of E){if(isWin(m,m.players.find(q=>q.id==p.id))&&isMulti(m,m.players.find(q=>q.id==p.id)))w++;if(SCORING(m.mode))for(const t of m.turns)if(t.p==p.id){a+=t.sc;d+=t.d.length}}return{t:E[0].date,g:E.length,w,d,v:d?a/d*3:0}});
+  const be=es.filter(e=>e.d>=45).sort((a,b)=>b.v-a.v)[0]||es.slice().sort((a,b)=>b.w-a.w||b.g-a.g)[0];
+  if(be&&es.length>1)add('🌙','Dein bester Abend',day(be.t),(be.d>=45?`Average ${num(be.v)}, `:'')+`${be.g} ${pl(be.g,'Spiel','Spiele')}`+(be.w?`, ${be.w} ${pl(be.w,'Sieg','Siege')}.`:'.'));
+  const h=Object.entries(s.h2h).filter(([id])=>!id.startsWith('bot')).map(e=>e[1]).sort((a,b)=>b.g-a.g)[0];
+  if(h)add('⚔️','Dein häufigster Gegner',esc(h.name),`${h.g} ${pl(h.g,'Spiel','Spiele')} gegeneinander: ${h.w} ${pl(h.w,'Sieg','Siege')} für dich, ${h.l} ${pl(h.l,'Niederlage','Niederlagen')}.`);
+  if(s.mg){
+    const R=db.players.map(q=>({id:q.id,s:q.id==p.id?s:stats(q.id,0,rg)})).filter(e=>e.s.mg),r=1+R.filter(e=>e.s.wins>s.wins).length;
+    add(r==1&&s.wins?'👑':'🏆','Deine Siege',de(s.wins),`Von ${s.mg} ${pl(s.mg,'Spiel','Spielen')} gegen andere.`+(R.length>1&&s.wins?` Das ist Platz ${r} von ${R.length} in eurer Runde.`:'')+(s.streak>1?` Beste Serie: ${s.streak} Siege in Folge.`:''));
+  }
+  const b0=badgeIds(stats(p.id,0,[-Infinity,rg[0]])),nb=BADGES.filter(b=>badgeIds(stats(p.id,0,[-Infinity,rg[1]])).includes(b[0])&&!b0.includes(b[0]));
+  if(nb.length)add('🏅','Neue Auszeichnungen',nb.length,nb.map(b=>b[1]+' '+b[2]).join(' · '));
+  A.push({i:'🎆',k:'Das war '+y,b:esc(p.name),t:'Auf ein gutes Dartjahr '+(y+1)+'!',x:'<div class="st" style="text-align:left;margin-top:18px">'+tile('Spiele',de(s.games))+tile('Darts',de(s.all))+tile('Ø 3 Darts',num(s.avg))+tile('Siege',de(s.wins))+tile('Höchste Aufnahme',s.best||'–')+tile('Höchstes Finish',s.co||'–')+'</div>'});
+  return A;
+}
+function yrOpen(pid,y){
+  const p=db.players.find(q=>q.id==pid);if(!p||!yrList(pid).includes(y))return;
+  yr={y,p:pid,i:0,sl:yrSlides(p,y)};view='year';render();scrollTo(0,0);
+}
+function yrGo(d){
+  if(!yr)return;const i=yr.i+d;if(i<0||i>=yr.sl.length)return;
+  yr.i=i;render();if(i==yr.sl.length-1&&d>0)boom('win',(db.players.find(q=>q.id==yr.p)||{}).color);
+}
+function vYear(){
+  const p=db.players.find(q=>q.id==yr.p),n=yr.sl.length,s=yr.sl[yr.i],last=yr.i==n-1;
+  const o=db.players.filter(q=>q!==p&&yrList(q.id).includes(yr.y));
+  return `<div class="card yr" style="--c:${p.color}"><div class="demo"><div class="dots" style="grid-column:1/-1;margin:0">${yr.sl.map((_,i)=>`<i style="max-width:none" class="${i<=yr.i?'on':''}"></i>`).join('')}</div></div>
+  <div class="yrs"><div class="yi">${s.i}</div><div class="mute">${s.k}</div><div class="yb">${s.b}</div><p>${s.t}</p>${s.x||''}</div>
+  <div class="row" style="flex-wrap:nowrap"><button class="btn big" data-act="yrgo" data-v="-1" ${yr.i?'':'disabled'} aria-label="Zurück">◀</button>${last?`<button class="btn pri big" style="flex:1" data-act="player" data-id="${p.id}">Fertig</button>`:'<button class="btn pri big" style="flex:1" data-act="yrgo" data-v="1">Weiter ▶</button>'}</div>
+  ${last&&o.length?`<h3>Rückblick ansehen von</h3><div class="row">${o.map(q=>`<button class="btn sm" style="border-color:${q.color}" data-act="yropen" data-id="${q.id}" data-v="${yr.y}">${esc(q.name)}</button>`).join('')}</div>`:''}</div>`;
+}
+
 /* ================= Ansichten ================= */
 function render(){
   if(view=='nye'&&!nyeOn())view='play';
-  const tab=view=='player'?'players':view=='match'?'history':view;
+  if(view=='year'&&!(yr&&db.players.some(p=>p.id==yr.p)))view='players';
+  const tab=view=='player'||view=='year'?'players':view=='match'?'history':view;
   $('#nav').innerHTML=(adm?'<button data-act="admend" style="color:var(--gold)">🧪 Test beenden</button>'+(G&&!G.done?'<button data-act="admauto" style="color:var(--gold)">🤖 Zu Ende werfen</button>':''):'')+[['play','Spiel'],['players','Spieler'],['records','Rekorde'],['history','Verlauf'],['lex','Lexikon'],['data','Einstellungen']].concat(xmasOn()?[['xmas','🎄 Weihnachten']]:[]).concat(nyeOn()?[['nye','🎆 Silvester']]:[]).map(([k,l])=>`<button data-act="nav" data-v="${k}" class="${tab==k?'on':''}">${l}</button>`).join('');
   const app=$('#app');app.className=view=='play'&&G?'g':'';document.body.classList.toggle('tvon',!!db.cfg.tv);
   app.innerHTML=(storageOk?'':'<div class="card" style="border-color:var(--red)">⚠️ Der Browser erlaubt hier kein Speichern. Bitte Daten nach dem Spielen über „Einstellungen“ exportieren.</div>')+
-    (view=='play'?(G?vGame():vSetup()):view=='players'?vPlayers():view=='player'?vPlayer():view=='records'?vRecords():view=='history'?vHistory():view=='match'?vMatch():view=='lex'?vLex():view=='nye'?vNye():view=='xmas'?vXmas():vData());
+    (view=='play'?(G?vGame():vSetup()):view=='players'?vPlayers():view=='player'?vPlayer():view=='records'?vRecords():view=='history'?vHistory():view=='match'?vMatch():view=='lex'?vLex():view=='nye'?vNye():view=='xmas'?vXmas():view=='year'?vYear():vData());
   lexTimer();
   wake();botTick();
 }
@@ -1014,6 +1232,7 @@ const seg=(k,arr)=>'<div class="seg">'+arr.map(([v,l])=>`<button data-act="set" 
 function vSetup(){
   const s=db.setup,tm=s.teams&&(s.mode=='x01'||s.mode=='cricket');
   let h=db.sinceBackup>=(db.remindAt||10)&&db.matches.length?`<div class="card banner"><h2>💾 Zeit für ein Backup</h2><p class="mute small" style="margin-top:0">Seit ${db.sinceBackup} Spielen wurde nichts gesichert. Alle Daten liegen nur in diesem Browser – werden die Browserdaten gelöscht, sind sie weg.</p><div class="row"><button class="btn pri" data-act="exjson">Jetzt Backup speichern</button><button class="btn" data-act="later">Später erinnern</button></div></div>`:'';
+  h+=yrBanner();
   if(xmasOn())h+='<div class="card banner"><h2>🎄 Adventskalender</h2><p class="mute" style="margin-top:0">24 Türchen, eine Dartscheibe: das Weihnachtsspiel für alle.</p><button class="btn pri big" data-act="nav" data-v="xmas">Türchen öffnen</button></div>';
   if(nyeOn())h+=`<div class="card banner"><h2>🎆 Silvester-Mehrkampf</h2><p class="mute" style="margin-top:0">${T?T.res.length>4?'Das Turnier ist entschieden!':'Das Turnier läuft – weiter mit „'+nyeS(T.res.length).n+'“.':'Fünf Spiele, ein Pokal: das große Turnier zum Jahreswechsel.'}</p><button class="btn pri big" data-act="nav" data-v="nye">${T?'Zum Turnier':'Los geht’s!'}</button></div>`;
   if(db.favs.length)h+='<div class="card"><h2>⭐ Schnellstart</h2><div class="favs">'+db.favs.map(f=>`<div class="fav"><button class="btn" data-act="fav" data-id="${f.id}">▶ ${esc(f.name)}</button><button class="btn sm" data-act="favdel" data-id="${f.id}" title="Favorit löschen" aria-label="Favorit löschen">✕</button></div>`).join('')+'</div><p class="mute small" style="margin:8px 0 0">Antippen startet das Spiel sofort mit diesen Einstellungen und Spielern.</p></div>';
@@ -1063,6 +1282,7 @@ function vGame(){
     if(G.mode=='halve'){const tg=halveT();hint='Runde '+G.round+' von '+halveL().length+' – Ziel: '+(tg=='D'?'beliebiges Doppel':tg=='T'?'beliebiges Triple':tg==25?'Bull':tg)+' <small>kein Treffer = Punkte halbiert</small>';hl=(s,m)=>tg=='D'?m==2:tg=='T'?m==3:s==tg}
     if(G.mode=='golf'){hint='Loch '+G.round+' von '+G.opts.holes+' – Ziel: '+G.round+' <small>Doppel 1 · Triple 2 · Single 3 · daneben 5 Schläge – der beste Dart zählt</small>';hl=(s)=>s==G.round}
     if(G.mode=='baseball'){hint='Inning '+G.round+' von 9 – Ziel: '+G.round+' <small>Single 1 · Doppel 2 · Triple 3 Runs</small>';hl=(s)=>s==G.round}
+    if(G.mode=='drill'){const f=G.opts.f;hint='Ziel: '+fName(f)+' <small>Aufnahme '+G.round+' von '+G.opts.turns+(G.opts.goal?' · '+p.score+' von '+G.opts.goal+' Treffern':'')+'</small>';hl=(s,m)=>s==f[0]&&(!f[1]||m==f[1])}
     if(G.mode=='score'){hint='Aufnahme '+G.round+' von '+G.opts.turns+' <small>jeder Dart zählt seinen Wert</small>';hl=(s,m)=>s==20&&m==3}
     if(G.mode=='advent'){const l=advLeft();hint=(p.dbl?'🌟 Nächstes Geschenk doppelt! ':'')+(l==1?'Noch 1 Türchen zu':'Noch '+l+' Türchen zu')+' <small>21 = Doppel · 22 = Triple · 23 = Bull · 24 = Bullseye</small>';if(l<=12)hl=(s,m)=>advHit({s,m}).some(advShut)}
     if(G.mode=='killer'){const al=G.players.filter(q=>q!==p&&!q.out);hint=p.kill?'🔪 Nimm den anderen Leben! <small>'+al.map(q=>q.num+' = '+esc(q.name)).join(' · ')+'</small>':'Erst dein Feld treffen: '+p.num+' <small>danach bist du Killer</small>';hl=p.kill?(s)=>al.some(q=>q.num==s):(s)=>s==p.num}
@@ -1096,12 +1316,12 @@ function vGame(){
   let conf='';
   if(pd&&!ed&&!G.done&&!bt){
     const nx=G.players.length>1&&!pd.win?' · weiter zum nächsten Spieler':'';
-    const main=pd.bust?'✓ Überworfen bestätigen':pd.win?'🏆 '+(x&&(G.opts.legs>1||sets)?'Leg-Gewinn':'Sieg')+' bestätigen':G.mode=='atc'?'✓ Aufnahme bestätigen':G.mode=='halve'&&ts<0?'✂️ Halbiert ('+ts+') bestätigen':'✓ '+ts+' '+(G.mode=='golf'?(ts==1?'Schlag':'Schläge'):G.mode=='baseball'?(ts==1?'Run':'Runs'):G.mode=='killer'?'Leben genommen –':'Punkte')+' bestätigen';
+    const main=pd.bust?'✓ Überworfen bestätigen':pd.win?'🏆 '+(x&&(G.opts.legs>1||sets)?'Leg-Gewinn':'Sieg')+' bestätigen':G.mode=='atc'?'✓ Aufnahme bestätigen':G.mode=='halve'&&ts<0?'✂️ Halbiert ('+ts+') bestätigen':'✓ '+ts+' '+(G.mode=='golf'?(ts==1?'Schlag':'Schläge'):G.mode=='baseball'?(ts==1?'Run':'Runs'):G.mode=='killer'?'Leben genommen –':G.mode=='drill'?'Treffer':'Punkte')+' bestätigen';
     conf=`<div class="confirm"><button class="btn pri ${pd.bust?'bust':''}" data-act="confirm">${main}<small>${G.turn.map(lab).join(' · ')}${nx}</small></button><p>Stimmt etwas nicht? Den falschen Dart oben antippen und neu eingeben.</p></div>`;
   }else conf=`<div class="hint ${hint?'':'none'}">${hint||'&nbsp;'}</div>`;
   const lock=pd&&!ed&&!G.done&&!bt;
   const tv=db.cfg.tv||G.mode=='advent',ctl=`<div class="ctl"><button class="btn" data-act="miss">✕ Komplett daneben</button><button class="btn" data-act="undo">↶ Rückgängig</button></div>
-  <div class="ctl2"><span class="row"><button class="btn sm ${db.cfg.voice?'on':'off'}" data-act="tog" data-k="voice">🗣 Ansage</button><button class="btn sm ${db.cfg.sound?'on':'off'}" data-act="tog" data-k="sound">🔔 Töne</button>${G.mode=='advent'?'':`<button class="btn sm ${db.cfg.tv?'on':''}" data-act="tog" data-k="tv">📺 TV</button>`}</span><span class="row">${G.mode=='train'?'<button class="btn pri sm" data-act="endtrain">✓ Training speichern</button>':''}${G.opts.nye?'':canLineup()?`<button class="btn sm ${G.leg>1?'on':''}" data-act="dlg" data-v="lineup">👥 Spieler</button>`:'<button class="btn sm" data-act="subopen">⇄ Wechseln</button>'}<button class="btn sm dan" data-act="dlg" data-v="end">⏹ Beenden</button></span></div>`;
+  <div class="ctl2"><span class="row"><button class="btn sm ${db.cfg.voice?'on':'off'}" data-act="tog" data-k="voice">🗣 Ansage</button><button class="btn sm ${db.cfg.sound?'on':'off'}" data-act="tog" data-k="sound">🔔 Töne</button>${G.mode=='advent'?'':`<button class="btn sm ${db.cfg.tv?'on':''}" data-act="tog" data-k="tv">📺 TV</button>`}</span><span class="row">${G.mode=='train'?'<button class="btn pri sm" data-act="endtrain">✓ Training speichern</button>':''}${G.opts.nye||G.mode=='drill'?'':canLineup()?`<button class="btn sm ${G.leg>1?'on':''}" data-act="dlg" data-v="lineup">👥 Spieler</button>`:'<button class="btn sm" data-act="subopen">⇄ Wechseln</button>'}<button class="btn sm dan" data-act="dlg" data-v="end">⏹ Beenden</button></span></div>`;
   let h=`<div class="game ${tv?'tv':''}"><div class="side">
   <div class="info"><span><b>${esc(modeLabel(G))}</b>${sets?' · Set '+G.set:''}${x&&(G.opts.legs>1||sets)?' · Leg '+G.leg:''}${G.mode=='advent'?(G.opts.cals>1?' · Kalender '+G.cal+'/'+G.opts.cals:'')+' · Runde '+Math.min(G.round,G.opts.rounds)+' von '+G.opts.rounds:''}${ROUNDED(G.mode)?' · '+(G.mode=='golf'?'Loch ':G.mode=='baseball'?'Inning ':G.mode=='score'?'Aufnahme ':'Runde ')+G.round:''}</span><span>Am Wurf: <b style="color:${p.color}">${esc(p.name)}</b></span></div>
   <div class="pcards m-${G.mode} n${sides.length} ${sides.length>4?'many':''}">${cards}</div>
@@ -1115,11 +1335,12 @@ function vGame(){
   if(G.done&&G.opts.nye)return h+nyeResult();
   if(G.done){
     const w=G.players.find(q=>q.id==G.winner),ws=w?mates(w):[],sc=SCORING(G.mode),po=POINTS(G.mode),lgs=x&&(G.opts.legs>1||sets);
-    h+=`<div class="ov"><div class="card"><div class="trophy">${w?'🏆':'✅'}</div><h2>${w?(tms?'Team '+TL[w.team]+' – ':'')+ws.map(q=>esc(q.name)).join(' &amp; ')+(ws.length>1?' gewinnen!':' gewinnt!'):G.unf?'Spiel beendet – ohne Sieger':G.tie?'Unentschieden!':G.mode=='train'?'Training gespeichert':'Spiel beendet'}</h2>${G.unf?'<p class="mute small">Alle bisherigen Würfe sind in Statistik und Verlauf gespeichert.</p>':''}
+    h+=`<div class="ov"><div class="card"><div class="trophy">${w?'🏆':'✅'}</div><h2>${w?(tms?'Team '+TL[w.team]+' – ':'')+ws.map(q=>esc(q.name)).join(' &amp; ')+(ws.length>1?' gewinnen!':' gewinnt!'):G.unf?'Spiel beendet – ohne Sieger':G.tie?'Unentschieden!':G.mode=='train'?'Training gespeichert':G.mode=='drill'?(G.opts.goal&&G.players[0].score>=G.opts.goal?'Ziel geschafft: ':'Übung beendet: ')+G.players[0].score+' Treffer':'Spiel beendet'}</h2>${G.unf?'<p class="mute small">Alle bisherigen Würfe sind in Statistik und Verlauf gespeichert.</p>':''}
     <table><tr><th>Spieler</th>${sc?'<th class="n">Ø</th><th class="n">Beste</th>':''}${po?'<th class="n">'+UNIT(G.mode)+'</th>':''}<th class="n">Darts</th>${sets?'<th class="n">Sets</th>':''}${lgs?'<th class="n">Legs</th>':''}</tr>${G.players.map(q=>`<tr><td>${esc(q.name)}</td>${sc?`<td class="n">${num(q.tDarts?q.sum/q.tDarts*3:NaN)}</td><td class="n">${q.best}</td>`:''}${po?`<td class="n">${G.mode=='cricket'?q.pts:q.score}</td>`:''}<td class="n">${q.tDarts}</td>${sets?`<td class="n">${q.sets}</td>`:''}${lgs?`<td class="n">${q.lw}</td>`:''}</tr>`).join('')}</table>
     ${G.news.length?'<div class="news"><b>⭐ Neue Bestleistungen</b>'+G.news.map(t=>'<div>'+esc(t)+'</div>').join('')+'</div>':''}
+    ${(G.goals||[]).length?'<div class="news"><b>🎯 Ziel erreicht</b>'+G.goals.map(t=>'<div>'+esc(t)+'</div>').join('')+'</div>':''}
     ${Object.keys(G.badges).length?'<div class="news"><b>🏅 Neue Auszeichnungen</b>'+G.players.filter(q=>G.badges[q.id]).map(q=>'<div>'+esc(q.name)+': '+G.badges[q.id].map(k=>{const b=BADGES.find(b=>b[0]==k);return b[1]+' '+b[2]}).join(' · ')+'</div>').join('')+'</div>':''}
-    <div class="row" style="justify-content:center;margin-top:18px"><button class="btn pri" data-act="rematch">Revanche</button><button class="btn" data-act="menu">Zum Menü</button><button class="btn" data-act="evening">🌙 Abend-Zusammenfassung</button><button class="btn sm" data-act="undo">↶ Letzte Aufnahme korrigieren</button></div></div></div>`;
+    <div class="row" style="justify-content:center;margin-top:18px"><button class="btn pri" data-act="rematch">${G.opts.pl?'Nochmal':'Revanche'}</button>${G.opts.pl?`<button class="btn" data-act="planback" data-id="${G.players[0].id}">🏋️ Trainingsplan</button>`:''}<button class="btn" data-act="menu">Zum Menü</button><button class="btn" data-act="evening">🌙 Abend-Zusammenfassung</button><button class="btn sm" data-act="undo">↶ Letzte Aufnahme korrigieren</button></div></div></div>`;
   }
   return h;
 }
@@ -1239,7 +1460,8 @@ function vPlayer(){
   const p=db.players.find(p=>p.id==curP);if(!p){view='players';return vPlayers()}
   const s=stats(p.id,rng);
   let h=`<div class="card" style="--c:${p.color}"><div class="ph"><button class="btn sm" data-act="nav" data-v="players">← Alle Spieler</button><div class="av">${esc(p.name[0].toUpperCase())}</div><h2>${esc(p.name)}</h2></div>
-  <div class="seg sm">${[[0,'Gesamt'],[90,'90 Tage'],[30,'30 Tage'],[7,'7 Tage']].map(([v,l])=>`<button data-act="rng" data-v="${v}" class="${rng==v?'on':''}">${l}</button>`).join('')}</div></div>`;
+  <div class="seg sm">${[[0,'Gesamt'],[90,'90 Tage'],[30,'30 Tage'],[7,'7 Tage']].map(([v,l])=>`<button data-act="rng" data-v="${v}" class="${rng==v?'on':''}">${l}</button>`).join('')}</div>${yrList(p.id).map(y=>`<button class="btn sm" style="margin:10px 8px 0 0" data-act="yropen" data-id="${p.id}" data-v="${y}">🎁 Jahresrückblick ${y}</button>`).join('')}</div>`;
+  h+='<div class="grid2" style="margin-bottom:12px;align-items:start">'+goalsHTML(p)+planHTML(p)+'</div>';
   if(!s.games)return h+'<div class="card"><p class="mute" style="margin:0">In diesem Zeitraum wurden keine Spiele gespielt.</p></div>';
   h+='<div class="card"><h2>Überblick</h2><div class="st">'+
     tile('Spiele',s.games,Object.entries(s.modes).map(([k,v])=>MODES[k]+' '+v+'×').join(' · '))+
@@ -1257,7 +1479,7 @@ function vPlayer(){
     tile('Schnellster Sieg',s.fast?dur(s.fast.dur):'–',s.fast?s.fast.l:'')+
     (s.bob!=null?tile("Bob's 27 Bestwert",s.bob):'')+Object.entries(MBL).filter(([k])=>s.mb[k]!=null).map(([k,l])=>tile(l,s.mb[k]+' '+UNIT(k.replace(/\d+$/,'')),'Bestwert')).join('')+'</div></div>';
   const got=badgeIds(s);
-  h+='<div class="card"><h2>Auszeichnungen <span class="mute small">'+got.length+' von '+BADGES.length+(rng?' · im gewählten Zeitraum':'')+'</span></h2><div class="badges">'+BADGES.filter(b=>got.includes(b[0])).concat(BADGES.filter(b=>!got.includes(b[0]))).map(b=>badgeHTML(b,got.includes(b[0]))).join('')+'</div></div>';
+  h+='<div class="card"><h2>Auszeichnungen <span class="mute small">'+got.length+' von '+BADGES.length+(rng?' · im gewählten Zeitraum':'')+'</span></h2><div class="badges">'+badgeList(s,got)+'</div></div>';
   h+='<div class="grid2"><div class="card"><h2>Average pro Spiel (X01)</h2>'+trendSVG(s.trend)+'</div>';
   h+='<div class="card"><h2>Ermüdungs-Kurve</h2>'+fatigueHTML(s)+'</div>';
   h+='<div class="card"><h2>Aufnahmen nach Punktzahl</h2>'+(s.nTurns?'<div class="bars">'+DIST.map((d,i)=>`<span>${d[0]}</span><div class="bar" data-tip="${d[0]}: ${s.dist[i]} Aufnahmen"><i class="${s.dist[i]?'':'z'}" style="width:${s.dist[i]/Math.max(...s.dist)*100}%"></i></div><span>${s.dist[i]} · ${pct(s.dist[i],s.nTurns)}</span>`).join('')+'</div><p class="mute small" style="margin:10px 0 0">'+s.nTurns+' Aufnahmen aus X01 und Training</p>':'<p class="mute small">Noch keine X01- oder Trainings-Aufnahmen.</p>')+'</div>';
@@ -1763,14 +1985,17 @@ function importFile(mode){
   r.onload=()=>{
     try{
       const d=JSON.parse(r.result);if(!backupOk(d))throw 0;
-      d.players.forEach((p,i)=>{if(!/^#[0-9a-f]{6}$/i.test(p.color))p.color=COLORS[i%COLORS.length]});
+      d.players.forEach((p,i)=>{if(!/^#[0-9a-f]{6}$/i.test(p.color))p.color=COLORS[i%COLORS.length];p.goals=goalsOf(p);if(!planOf(p))delete p.plan});
       const favs=(Array.isArray(d.favs)?d.favs:[]).filter(f=>f&&f.id&&f.name&&f.s&&Array.isArray(f.sel));
       if(mode=='replace'){if(!confirm('Wirklich alle aktuellen Daten durch das Backup ersetzen?'))return;db.players=d.players;db.matches=d.matches.sort((a,b)=>a.date-b.date);db.sinceBackup=0;db.remindAt=0;
         if(Array.isArray(d.favs))db.favs=favs;
         if(d.cfg)for(const k in db.cfg)if(typeof d.cfg[k]=='boolean')db.cfg[k]=d.cfg[k];
         const u=d.setup;if(u&&Object.keys(MODES).includes(u.mode)&&Array.isArray(u.sel)&&BOT[u.bot||0]!==undefined)db.setup={...db.setup,...u,guests:(Array.isArray(u.guests)?u.guests:[]).filter(g=>g&&g.id&&g.name)}}
       else{
-        for(const p of d.players)if(!db.players.some(q=>q.id==p.id))db.players.push(p);
+        for(const p of d.players){
+          const q=db.players.find(q=>q.id==p.id);if(!q){db.players.push(p);continue}
+          const own=goalsOf(q);q.goals=own.concat(p.goals.filter(g=>!own.some(o=>o.id==g.id)));if(!planOf(q)&&p.plan)q.plan=p.plan;
+        }
         for(const m of d.matches)if(!db.matches.some(q=>q.id==m.id))db.matches.push(m);
         for(const f of favs)if(!db.favs.some(q=>q.id==f.id))db.favs.push(f);
         db.matches.sort((a,b)=>a.date-b.date);
@@ -1828,6 +2053,7 @@ const acts={
   subdo:()=>substitute(),
   menu:()=>{G=null;hist=[];dlg=null;saveG();render()},
   rematch:()=>{
+    if(G.opts.pl){const p=who(G.players[0].id);if(p)soloStart(p,G.mode,G.opts);return}
     // Besetzung aus dem gespielten Spiel, nicht aus der (evtl. inzwischen geänderten) Auswahl
     const ids=G.players.filter(p=>!p.bot&&who(p.id)).map(p=>p.id),s=ids.length?ids:db.setup.sel,x=db.setup;
     if(G.mode!='train'&&G.mode!='advent')x.bot=(G.players.find(p=>p.bot)||{}).bot||0;
@@ -1835,7 +2061,7 @@ const acts={
       const a=s.filter((_,i)=>i%2==0);a.push(a.shift());a.forEach((id,i)=>s[i*2]=id);
     }else if(s.length>1)s.push(s.shift());
     x.sel=s;save();if(G.mode=='advent')xmasStart();else newGame()},
-  player:e=>{curP=e.dataset.id;view='player';render();scrollTo(0,0)},
+  player:e=>{gf=null;curP=e.dataset.id;view='player';render();scrollTo(0,0)},
   match:e=>{curM=e.dataset.id;view='match';render();scrollTo(0,0)},
   tog:e=>{const k=e.dataset.k;db.cfg[k]=!db.cfg[k];save();
     if(k=='voice'){if(db.cfg.voice)say('Ansage an',1);else if(typeof speechSynthesis!='undefined')speechSynthesis.cancel()}
@@ -1852,7 +2078,7 @@ const acts={
   full:()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen().catch(()=>toast('Vollbild wird hier nicht unterstützt'));else toast('Vollbild wird hier nicht unterstützt')},
   ren:e=>{const p=db.players.find(p=>p.id==e.dataset.id),n=prompt('Neuer Name',p.name);if(n&&n.trim()){p.name=n.trim().slice(0,20);save();render()}},
   delp:e=>{const p=db.players.find(p=>p.id==e.dataset.id);if(confirm('Spieler „'+p.name+'“ löschen? Gespielte Spiele bleiben im Verlauf.')){db.players=db.players.filter(q=>q!==p);db.setup.sel=db.setup.sel.filter(id=>id!=p.id);save();render()}},
-  delm:e=>{if(confirm('Dieses Spiel aus Verlauf und Statistik löschen?')){db.matches=db.matches.filter(m=>m.id!=e.dataset.id);save();render()}},
+  delm:e=>{if(confirm('Dieses Spiel aus Verlauf und Statistik löschen?')){db.matches=db.matches.filter(m=>m.id!=e.dataset.id);goalUndo(e.dataset.id);save();render()}},
   exjson:()=>{download('dart-backup-'+stamp()+'.json',JSON.stringify({app:'DartDashboard',version:2,exported:new Date().toISOString(),players:db.players,matches:db.matches,favs:db.favs,setup:db.setup,cfg:db.cfg},null,1),'application/json');
     db.sinceBackup=0;db.remindAt=0;db.lastBackup=Date.now();save();render();toast('Backup gespeichert – Datei liegt im Download-Ordner')},
   excsv:e=>exportCSV(e.dataset.v),
@@ -1861,6 +2087,17 @@ const acts={
   updchk:()=>checkUpdate(1),
   imp:e=>importFile(e.dataset.v),
   wipe:()=>{if(confirm('Wirklich ALLE Spieler, Spiele und Favoriten löschen?')&&confirm('Sicher? Das lässt sich nicht rückgängig machen.')){db.players=[];db.matches=[];db.favs=[];db.setup.sel=[];db.setup.guests=[];db.sinceBackup=0;db.remindAt=0;G=null;hist=[];dlg=null;editIdx=null;T=null;saveT();save();saveG();render()}},
+  goalnew:e=>{const p=db.players.find(p=>p.id==e.dataset.id);if(p){goalForm(p,'avg');render()}},
+  goalk:e=>{const p=gf&&db.players.find(p=>p.id==gf.p);if(p){goalForm(p,e.dataset.v,$('#gby').value);render()}},
+  goalsave:goalSave,
+  goalno:()=>{gf=null;render()},
+  goaldel:e=>{const p=db.players.find(p=>p.id==e.dataset.p);if(p&&confirm('Dieses Ziel löschen?')){p.goals=goalsOf(p).filter(g=>g.id!=e.dataset.id);save();render()}},
+  plannew:e=>{const p=db.players.find(p=>p.id==e.dataset.id),pl=p&&planOf(p);if(!p)return;
+    if(pl&&Date.now()-pl.t<=PLAN_D&&pl.ex.some(x=>exCount(p,pl.t,x)<PLAN_N)&&!confirm('Den laufenden Plan durch einen neuen ersetzen? Deine Würfe bleiben gespeichert.'))return;planNew(p.id)},
+  plango:e=>{const p=db.players.find(p=>p.id==e.dataset.id),x=p&&planOf(p)&&planOf(p).ex[+e.dataset.i];if(x)soloStart(p,x.m,exOpts(x))},
+  planback:e=>{const id=e.dataset.id;G=null;hist=[];dlg=null;saveG();acts.player({dataset:{id}})},
+  yropen:e=>yrOpen(e.dataset.id,+e.dataset.v),
+  yrgo:e=>yrGo(+e.dataset.v),
   xmasstart:xmasStart,
   admtap:admTap,
   admauto:admAuto,
